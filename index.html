@@ -68,6 +68,16 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .admin-card p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 .admin-card strong{color:#34495d}
 
+/* 料金プラン */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.pricing-card{border:1px solid var(--line);padding:18px;border-radius:4px;background:#fff}
+.pricing-card h3{margin:0 0 12px;font-size:16px}
+.pricing-price{font-size:25px;font-weight:750;color:#1b3045;letter-spacing:-.5px}
+.pricing-unit{font-size:12px;color:var(--muted);margin-top:2px}
+.pricing-details{border-top:1px solid #edf0f3;margin-top:13px;padding-top:10px}
+.pricing-details p{margin:5px 0;font-size:13px;color:#506276}
+.pricing-note{margin-top:14px}
+
 /* マイアカウント */
 #accountView{font-size:17px;line-height:1.8}
 #accountView .account-header h1{font-size:30px}
@@ -124,6 +134,7 @@ main{padding:22px 14px 40px}
 #accountView .account-header h1{font-size:27px}
 #accountView .account-number{font-size:30px}
 .auto-setting-head{align-items:flex-start}
+.pricing-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -147,6 +158,70 @@ main{padding:22px 14px 40px}
 <p class="eyebrow">INVITATION CODE DIRECTORY</p>
 <h1>招待キャンペーンを、<br>わかりやすく探す。</h1>
 <p>さまざまなサービスの招待特典を一覧で比較できます。利用前に、各サービスの最新の条件をご確認ください。</p>
+</section>
+
+<!-- 料金プラン -->
+<section class="panel" id="pricingArea">
+<h2>掲載プラン・料金</h2>
+<p class="muted">掲載件数に合わせてプランを選べます。</p>
+
+<div class="pricing-grid">
+
+<div class="pricing-card">
+<h3>FREE</h3>
+<div class="pricing-price">無料</div>
+<div class="pricing-unit">月額料金</div>
+<div class="pricing-details">
+<p>掲載上限：2件</p>
+<p>基本掲載プラン</p>
+</div>
+</div>
+
+<div class="pricing-card">
+<h3>mini</h3>
+<div class="pricing-price">300円</div>
+<div class="pricing-unit">月額料金</div>
+<div class="pricing-details">
+<p>掲載上限：10件</p>
+<p>掲載数を増やしたい方向け</p>
+</div>
+</div>
+
+<div class="pricing-card">
+<h3>スタンダード</h3>
+<div class="pricing-price">980円</div>
+<div class="pricing-unit">月額料金</div>
+<div class="pricing-details">
+<p>掲載上限：30件</p>
+<p>表示優先度アップ</p>
+</div>
+</div>
+
+<div class="pricing-card">
+<h3>Pro</h3>
+<div class="pricing-price">2,480円</div>
+<div class="pricing-unit">月額料金</div>
+<div class="pricing-details">
+<p>掲載上限：無制限</p>
+<p>表示優先度：最高</p>
+</div>
+</div>
+
+<div class="pricing-card">
+<h3>永久</h3>
+<div class="pricing-price">29,800円</div>
+<div class="pricing-unit">一回限り</div>
+<div class="pricing-details">
+<p>掲載上限：無制限</p>
+<p>掲載期限：なし</p>
+</div>
+</div>
+
+</div>
+
+<p class="note pricing-note">
+※掲載内容は運営者の審査を経て公開されます。料金・提供条件は正式提供前に確認してください。
+</p>
 </section>
 
 <div id="configNotice" class="status">
