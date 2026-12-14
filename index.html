@@ -70,13 +70,15 @@ aside ul{padding-left:18px;margin:8px 0 0}
 
 /* 料金プラン */
 .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.pricing-card{border:1px solid var(--line);padding:18px;border-radius:4px;background:#fff}
+.pricing-card{border:1px solid var(--line);padding:18px;border-radius:4px;background:#fff;display:flex;flex-direction:column;align-items:flex-start}
 .pricing-card h3{margin:0 0 12px;font-size:16px}
 .pricing-price{font-size:25px;font-weight:750;color:#1b3045;letter-spacing:-.5px}
 .pricing-unit{font-size:12px;color:var(--muted);margin-top:2px}
-.pricing-details{border-top:1px solid #edf0f3;margin-top:13px;padding-top:10px}
+.pricing-details{border-top:1px solid #edf0f3;margin-top:13px;padding-top:10px;width:100%}
 .pricing-details p{margin:5px 0;font-size:13px;color:#506276}
+.pricing-card .checkout-test{width:100%;margin-top:16px}
 .pricing-note{margin-top:14px}
+#paymentNotice{margin-top:16px}
 
 /* マイアカウント */
 #accountView{font-size:17px;line-height:1.8}
@@ -165,12 +167,14 @@ main{padding:22px 14px 40px}
 <h2>掲載プラン・料金</h2>
 <p class="muted">掲載件数に合わせてプランを選べます。</p>
 
+<div id="paymentNotice" class="status hidden" role="status"></div>
+
 <div class="pricing-grid">
 
 <div class="pricing-card">
 <h3>FREE</h3>
 <div class="pricing-price">無料</div>
-<div class="pricing-unit">月額料金</div>
+<div class="pricing-unit">30日間</div>
 <div class="pricing-details">
 <p>掲載上限：2件</p>
 <p>基本掲載プラン</p>
@@ -180,31 +184,34 @@ main{padding:22px 14px 40px}
 <div class="pricing-card">
 <h3>mini</h3>
 <div class="pricing-price">300円</div>
-<div class="pricing-unit">月額料金</div>
+<div class="pricing-unit">30日ごと</div>
 <div class="pricing-details">
 <p>掲載上限：10件</p>
 <p>掲載数を増やしたい方向け</p>
 </div>
+<button class="btn checkout-test" data-plan="mini" type="button">テスト接続を確認</button>
 </div>
 
 <div class="pricing-card">
 <h3>スタンダード</h3>
 <div class="pricing-price">980円</div>
-<div class="pricing-unit">月額料金</div>
+<div class="pricing-unit">30日ごと</div>
 <div class="pricing-details">
 <p>掲載上限：30件</p>
 <p>表示優先度アップ</p>
 </div>
+<button class="btn checkout-test" data-plan="スタンダード" type="button">テスト接続を確認</button>
 </div>
 
 <div class="pricing-card">
 <h3>Pro</h3>
 <div class="pricing-price">2,480円</div>
-<div class="pricing-unit">月額料金</div>
+<div class="pricing-unit">30日ごと</div>
 <div class="pricing-details">
 <p>掲載上限：無制限</p>
 <p>表示優先度：最高</p>
 </div>
+<button class="btn checkout-test" data-plan="Pro" type="button">テスト接続を確認</button>
 </div>
 
 <div class="pricing-card">
@@ -215,12 +222,15 @@ main{padding:22px 14px 40px}
 <p>掲載上限：無制限</p>
 <p>掲載期限：なし</p>
 </div>
+<button class="btn checkout-test" data-plan="永久" type="button">テスト接続を確認</button>
 </div>
 
 </div>
 
 <p class="note pricing-note">
 ※掲載内容は運営者の審査を経て公開されます。料金・提供条件は正式提供前に確認してください。
+<br>
+※テスト接続では決済ページを開きません。実際の契約・購入は保護者の確認が必要です。
 </p>
 </section>
 
@@ -435,6 +445,7 @@ let sb = null;
 let currentUser = null;
 let allListings = [];
 let autoContinueValue = false;
+let checkoutProcessing = false;
 
 const $ = id => document.getElementById(id);
 const isAdmin = () => currentUser && currentUser.id === ADMIN_UID;
@@ -449,12 +460,16 @@ const PLAN_LIMITS = {
 
 const configured =
   SUPABASE_URL.startsWith("https://") &&
-  !SUPABASE_ANON_KEY.includes("YOUR_");
+  !SUPABASE_ANON_KEY.includes("YOUR_") &&
+  SUPABASE_ANON_KEY.length > 10;
 
 if (configured && window.supabase) {
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   $("configNotice").classList.add("hidden");
   initialize();
+} else {
+  $("configNotice").textContent =
+    "Supabaseの設定または接続ライブラリを確認してください。";
 }
 
 async function initialize() {
@@ -554,6 +569,158 @@ $("openAuth").onclick = () => {
   showHome();
   $("authPanel").scrollIntoView({ behavior: "smooth" });
 };
+
+/* Stripe接続確認 */
+function showPaymentNotice(message, isError = false) {
+  const notice = $("paymentNotice");
+
+  notice.textContent = message;
+  notice.classList.remove("hidden");
+  notice.style.borderLeftColor = isError ? "#a33b3b" : "#537b98";
+  notice.style.color = isError ? "#8b3030" : "#34536a";
+}
+
+async function testCheckoutConnection(plan) {
+  if (!sb) {
+    showPaymentNotice(
+      "Supabaseに接続できません。設定を確認してください。",
+      true
+    );
+    return;
+  }
+
+  if (!currentUser) {
+    showPaymentNotice(
+      "接続確認にはログインが必要です。ログインしてから再度お試しください。",
+      true
+    );
+
+    $("authPanel").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    return;
+  }
+
+  if (checkoutProcessing) return;
+
+  const allowedPlans = [
+    "mini",
+    "スタンダード",
+    "Pro",
+    "永久"
+  ];
+
+  if (!allowedPlans.includes(plan)) {
+    showPaymentNotice("指定されたプランが正しくありません。", true);
+    return;
+  }
+
+  const buttons = document.querySelectorAll(".checkout-test");
+
+  checkoutProcessing = true;
+
+  buttons.forEach(button => {
+    button.disabled = true;
+    button.textContent = "接続確認中...";
+  });
+
+  showPaymentNotice(
+    plan + " のテスト接続を確認しています。"
+  );
+
+  try {
+    const { data, error } = await sb.functions.invoke(
+      "codeboard-create-checkout",
+      {
+        body: {
+          plan: plan
+        }
+      }
+    );
+
+    if (error) {
+      console.error("Checkout接続エラー:", error);
+      throw new Error(
+        error.message || "Checkout関数を呼び出せませんでした。"
+      );
+    }
+
+    if (!data || !data.url) {
+      throw new Error(
+        data?.error || "StripeからURLが返されませんでした。"
+      );
+    }
+
+    let checkoutUrl;
+
+    try {
+      checkoutUrl = new URL(data.url);
+    } catch {
+      throw new Error("Stripeから正しいURLが返されませんでした。");
+    }
+
+    if (
+      checkoutUrl.protocol !== "https:" ||
+      checkoutUrl.hostname !== "checkout.stripe.com"
+    ) {
+      throw new Error(
+        "StripeのCheckout URLを確認できませんでした。"
+      );
+    }
+
+    /*
+      安全のため決済ページは開きません。
+      URLも画面には表示しません。
+      セッション作成の成功だけを確認します。
+    */
+
+    showPaymentNotice(
+      "接続成功：Stripeのテスト用Checkoutセッションを作成できました。" +
+      " 決済ページは開いていません。支払い操作は行っていません。"
+    );
+
+  } catch (error) {
+    console.error("Checkout処理エラー:", error);
+
+    showPaymentNotice(
+      "接続に失敗しました：" +
+      (error.message || "原因を確認できませんでした。"),
+      true
+    );
+
+  } finally {
+    checkoutProcessing = false;
+
+    buttons.forEach(button => {
+      button.disabled = false;
+      button.textContent = "テスト接続を確認";
+    });
+  }
+}
+
+document.querySelectorAll(".checkout-test").forEach(button => {
+  button.addEventListener("click", () => {
+    testCheckoutConnection(button.dataset.plan);
+  });
+});
+
+/* URLの決済戻り情報を確認 */
+(function checkPaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const payment = params.get("payment");
+
+  if (payment === "success") {
+    showPaymentNotice(
+      "Stripeから戻りました。プランの反映状況はマイアカウントで確認してください。"
+    );
+  } else if (payment === "cancel") {
+    showPaymentNotice(
+      "処理がキャンセルされました。プラン情報を確認してください。"
+    );
+  }
+})();
 
 /* ニックネームを読み込む */
 async function loadUsername(userId) {
