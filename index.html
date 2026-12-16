@@ -361,6 +361,11 @@ main{padding:22px 14px 40px}
 </div>
 </div>
 
+<div class="panel" id="planReservationPanel">
+<h2>プラン変更予約</h2>
+<div id="planReservationContent" class="muted">予約情報を読み込んでいます。</div>
+</div>
+
 <div class="panel">
 <h2>公開ニックネーム</h2>
 <p class="muted">公開一覧の投稿者名として表示されます。メールアドレスは公開されません。</p>
@@ -806,7 +811,7 @@ async function loadMyAccount() {
 
   await loadUsername(userAtStart);
 
-  const [planResult, listingResult, settingsResult] = await Promise.all([
+  const [planResult, listingResult, settingsResult, reservationResult] = await Promise.all([
     sb.from("user_plans")
       .select("plan_name,status,expires_at")
       .eq("user_id", userAtStart)
@@ -820,10 +825,18 @@ async function loadMyAccount() {
     sb.from("user_settings")
       .select("period_started_at,period_ends_at")
       .eq("user_id", userAtStart)
-      .maybeSingle()
+      .maybeSingle(),
+
+    sb.from("plan_reservations")
+      .select("plan_name,status,starts_at,amount,currency,paid_at,activated_at,created_at")
+      .eq("user_id", userAtStart)
+      .order("created_at", { ascending: false })
+      .limit(1)
   ]);
 
   if (!currentUser || currentUser.id !== userAtStart) return;
+
+  renderPlanReservation(reservationResult);
 
   if (planResult.error) {
     $("accountPlan").textContent = "取得できません";
@@ -939,6 +952,69 @@ async function loadMyAccount() {
 
   renderMyListings(listings);
   await loadAutoContinueSetting(userAtStart);
+}
+
+function renderPlanReservation(result) {
+  const container = $("planReservationContent");
+  container.replaceChildren();
+
+  if (result.error) {
+    container.textContent = "予約情報を取得できませんでした。時間をおいて再読み込みしてください。";
+    return;
+  }
+
+  const reservation = result.data?.[0];
+  if (!reservation) {
+    container.textContent = "現在、プラン変更の予約はありません。";
+    return;
+  }
+
+  const statusNames = {
+    pending_payment: "決済待ち",
+    paid: "決済確認済み・開始待ち",
+    scheduled: "開始予約済み",
+    activated: "有効化済み",
+    canceled: "キャンセル",
+    failed: "決済失敗"
+  };
+
+  const formatDate = value => value
+    ? new Date(value).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })
+    : "未確定";
+
+  const addRow = (label, value) => {
+    const row = document.createElement("div");
+    row.className = "account-row";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const content = document.createElement("strong");
+    content.textContent = value;
+    row.append(name, content);
+    container.append(row);
+  };
+
+  addRow("変更先プラン", reservation.plan_name || "不明");
+  addRow("予約状態", statusNames[reservation.status] || "確認中");
+  addRow("開始予定日時", formatDate(reservation.starts_at));
+
+  if (Number.isFinite(Number(reservation.amount))) {
+    addRow("予約金額", Number(reservation.amount).toLocaleString("ja-JP") +
+      " " + (reservation.currency || "JPY").toUpperCase());
+  }
+  if (reservation.paid_at) addRow("決済確認日時", formatDate(reservation.paid_at));
+  if (reservation.activated_at) addRow("有効化日時", formatDate(reservation.activated_at));
+
+  const note = document.createElement("p");
+  note.className = "muted";
+  note.style.marginTop = "12px";
+  note.textContent = reservation.status === "activated"
+    ? "この予約は有効化済みです。現在のプラン欄にも反映されているか確認してください。"
+    : reservation.status === "failed"
+      ? "決済が完了していません。現在のプランは変更されていません。"
+      : reservation.status === "canceled"
+        ? "この予約はキャンセルされています。"
+        : "プランの切り替えは決済・Webhook処理後に反映されます。ここに表示されただけでは有効化済みではありません。";
+  container.append(note);
 }
 
 async function loadAutoContinueSetting(userId) {
