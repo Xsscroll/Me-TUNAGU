@@ -933,10 +933,14 @@ async function loadMyAccount() {
 
   const periodStart = new Date(settings.period_started_at).getTime();
 
-  const currentPeriodListings = listings.filter(item =>
-    item.period_started_at &&
-    new Date(item.period_started_at).getTime() === periodStart
-  );
+  const currentPeriodListings = isPermanent
+    ? listings.filter(item =>
+        ["pending", "approved", "rejected"].includes(item.status)
+      )
+    : listings.filter(item =>
+        item.period_started_at &&
+        new Date(item.period_started_at).getTime() === periodStart
+      );
 
   const pending = currentPeriodListings.filter(
     item => item.status === "pending"
