@@ -495,8 +495,40 @@ async function initialize() {
   await loadListings();
 }
 
+async function updatePricingVisibility(user) {
+  const pricingArea = $("pricingArea");
+  if (!user || !sb) {
+    pricingArea.classList.remove("hidden");
+    return;
+  }
+
+  pricingArea.classList.add("hidden");
+
+  const { data, error } = await sb
+    .from("user_plans")
+    .select("plan_name,status,expires_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!currentUser || currentUser.id !== user.id) return;
+
+  if (error) {
+    console.error("プラン状態の確認に失敗:", error);
+    pricingArea.classList.remove("hidden");
+    return;
+  }
+
+  const isPermanent = data
+    && data.plan_name === "永久"
+    && data.status === "active"
+    && (!data.expires_at || new Date(data.expires_at).getTime() > Date.now());
+
+  pricingArea.classList.toggle("hidden", !!isPermanent);
+}
+
 function setUser(user) {
   currentUser = user;
+  updatePricingVisibility(user);
 
   $("openAuth").classList.toggle("hidden", !!user);
   $("accountNav").classList.toggle("hidden", !user);
@@ -605,6 +637,11 @@ async function testCheckoutConnection(plan) {
       block: "center"
     });
 
+    return;
+  }
+
+  if ($("pricingArea").classList.contains("hidden")) {
+    showPaymentNotice("永久プランが有効なアカウントでは、追加のプランを購入できません。", true);
     return;
   }
 
