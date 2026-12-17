@@ -35,6 +35,17 @@ main{padding:34px 24px 56px}
 .toolbar input:focus,.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #c6d9e7;border-color:#5b819c}
 .cards{display:grid;gap:0}
 .card{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:0;padding:18px 19px}
+.card.plan-free{border:2px solid #111;background:#fff}
+.card.plan-mini{border:2px solid #a8cf35;background:#fff}
+.card.plan-standard{border:2px solid #245b9a;background:#fff}
+.card.plan-pro{border:2px solid #c99a24;background:#fff}
+.card.plan-permanent{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#27c9f5,#7667ed,#62e8c0,#27c9f5) border-box}
+.card-rank{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 7px;margin-right:8px;border-radius:50%;background:#172536;color:#fff;font-size:12px;font-weight:750}
+.plan-name-tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:750;background:#f0f2f4;color:#172536}
+.card.plan-mini .plan-name-tag{background:#eff7d9;color:#536c12}
+.card.plan-standard .plan-name-tag{background:#e2ebf8;color:#19477d}
+.card.plan-pro .plan-name-tag{background:#fbf1d4;color:#78550a}
+.card.plan-permanent .plan-name-tag{background:linear-gradient(110deg,#d9f8ff,#e8e1ff,#d9fff0);color:#294b78}
 .card:first-child{border-radius:4px 4px 0 0}
 .card:last-child{border-bottom:1px solid var(--line);border-radius:0 0 4px 4px}
 .card h3{font-size:16px;margin:8px 0 5px;color:#1b3045}
@@ -1300,15 +1311,7 @@ async function loadListings() {
     return;
   }
 
-  allListings = (data || []).sort((a, b) => {
-    const weightDifference =
-      Number(b.display_weight ?? 1) - Number(a.display_weight ?? 1);
-
-    if (weightDifference !== 0) return weightDifference;
-
-    return new Date(b.created_at) - new Date(a.created_at);
-  });
-
+  allListings = data || [];
   renderListings();
 }
 
@@ -1335,22 +1338,54 @@ function renderListings() {
     return;
   }
 
-  for (const item of filtered) {
+  const weightedPool = filtered.map(item => {
+    const weight = Math.max(0.01, Number(item.display_weight) || 1);
+    const randomKey = -Math.log(Math.max(Number.EPSILON, Math.random())) / weight;
+    return { item, randomKey };
+  });
+
+  weightedPool.sort((a, b) => a.randomKey - b.randomKey);
+  const selected = weightedPool.slice(0, 6).map(entry => entry.item);
+
+  for (let i = selected.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [selected[i], selected[j]] = [selected[j], selected[i]];
+  }
+
+  selected.forEach((item, index) => {
     const card = document.createElement("article");
-    card.className = "card";
+    const plan = item.plan_name || "FREE";
+    const planClass = {
+      "FREE": "plan-free",
+      "mini": "plan-mini",
+      "スタンダード": "plan-standard",
+      "Pro": "plan-pro",
+      "永久": "plan-permanent"
+    }[plan] || "plan-free";
+    card.className = "card " + planClass;
 
     const top = document.createElement("div");
     top.className = "card-top";
+
+    const rank = document.createElement("span");
+    rank.className = "card-rank";
+    rank.textContent = String(index + 1);
 
     const tag = document.createElement("span");
     tag.className = "tag";
     tag.textContent = item.category;
 
+    const planTag = document.createElement("span");
+    planTag.className = "plan-name-tag";
+    planTag.textContent = plan;
+
     const poster = document.createElement("span");
     poster.className = "poster-name";
     poster.textContent = "投稿者：" + (item.username || "ユーザー");
 
-    top.append(tag, poster);
+    const tagGroup = document.createElement("span");
+    tagGroup.append(rank, tag, planTag);
+    top.append(tagGroup, poster);
 
     const heading = document.createElement("h3");
     heading.textContent = item.service_name;
@@ -1413,7 +1448,7 @@ function renderListings() {
 
     card.append(top, heading, description, reward, foot);
     $("listings").append(card);
-  }
+  });
 }
 
 async function loadAdminListings() {
