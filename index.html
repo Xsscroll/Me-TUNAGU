@@ -352,6 +352,15 @@ main{padding:22px 14px 40px}
 <p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
 <div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
 <div id="adminListings"></div>
+
+<hr>
+<h2>お問い合わせ管理</h2>
+<p class="muted">届いたお問い合わせを新しい順に表示します。返信先メールアドレスは運営者のみ確認できます。</p>
+<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <div id="contactAdminStatus" class="status" style="flex:1">お問い合わせを読み込んでいます。</div>
+  <button class="btn alt" id="refreshContacts" type="button">再読み込み</button>
+</div>
+<div id="adminContacts"></div>
 </section>
 
 <section class="panel" id="contactArea">
@@ -614,9 +623,12 @@ function setUser(user) {
 
   if (isAdmin()) {
     loadAdminListings();
+    loadAdminContacts();
   } else {
     $("adminListings").replaceChildren();
     $("adminStatus").textContent = "運営者アカウントでログインすると審査情報が表示されます。";
+    $("adminContacts").replaceChildren();
+    $("contactAdminStatus").textContent = "運営者アカウントでログインすると表示されます。";
   }
 }
 
@@ -1486,6 +1498,62 @@ function renderListings() {
     card.append(top, heading, description, reward, foot);
     $("listings").append(card);
   });
+}
+
+$("refreshContacts").onclick = loadAdminContacts;
+
+async function loadAdminContacts() {
+  if (!isAdmin() || !sb) return;
+
+  const status = $("contactAdminStatus");
+  const container = $("adminContacts");
+  status.textContent = "お問い合わせを読み込んでいます。";
+  container.replaceChildren();
+
+  const { data, error } = await sb
+    .from("contact_messages")
+    .select("id,name,email,category,message,created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (!isAdmin()) return;
+
+  if (error) {
+    console.error("お問い合わせ読み込みエラー:", error);
+    status.textContent = "読み込みに失敗しました。データベースの権限設定を確認してください。";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    status.textContent = "現在、お問い合わせはありません。";
+    return;
+  }
+
+  status.textContent = "最新 " + data.length + " 件を表示しています。";
+  for (const item of data) {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h3");
+    title.textContent = item.category;
+
+    const sender = document.createElement("p");
+    sender.textContent = "お名前：" + item.name;
+
+    const email = document.createElement("p");
+    email.textContent = "返信先：" + item.email;
+
+    const date = document.createElement("p");
+    date.textContent = "受信日時：" + new Date(item.created_at).toLocaleString("ja-JP");
+
+    const message = document.createElement("p");
+    message.textContent = item.message;
+    message.style.whiteSpace = "pre-wrap";
+    message.style.overflowWrap = "anywhere";
+
+    card.append(title, sender, email, date, message);
+    container.append(card);
+  }
 }
 
 async function loadAdminListings() {
