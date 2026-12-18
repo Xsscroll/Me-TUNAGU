@@ -108,18 +108,22 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .pricing-details{border-top:1px solid #edf0f3;margin-top:13px;padding-top:10px;width:100%}
 .pricing-details p{margin:5px 0;font-size:13px;color:#506276}
 
-/* 料金プラン表も掲載カードと同じ色・多重細枠で統一 */
-.pricing-card{position:relative;overflow:hidden;border:1px solid transparent;isolation:isolate}
-.pricing-card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
-.pricing-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
-.pricing-card:nth-child(1){background:linear-gradient(180deg,#fff 0%,#f0f0f0 100%);box-shadow:inset 0 0 0 .5px rgba(17,17,17,.8),inset 0 0 0 1px rgba(70,70,70,.48),inset 0 0 0 1.5px rgba(150,150,150,.28),inset 0 0 0 2px rgba(255,255,255,.24)}
-.pricing-card:nth-child(2){background:linear-gradient(180deg,rgba(236,249,205,.82),rgba(255,255,255,.94));box-shadow:inset 0 0 0 .5px rgba(168,207,53,.95),inset 0 0 0 1px rgba(190,218,105,.7),inset 0 0 0 1.5px rgba(215,232,170,.46),inset 0 0 0 2px rgba(255,255,255,.3)}
-.pricing-card:nth-child(3){background:linear-gradient(180deg,rgba(205,229,255,.92),rgba(247,251,255,.98));box-shadow:inset 0 0 0 .5px rgba(0,92,255,1),inset 0 0 0 1px rgba(35,135,255,.88),inset 0 0 0 1.5px rgba(105,185,255,.62),inset 0 0 0 2px rgba(215,238,255,.36)}
-.pricing-card:nth-child(4){background:linear-gradient(180deg,rgba(255,226,145,.9),rgba(255,250,229,.98));box-shadow:inset 0 0 0 .5px rgba(255,153,0,1),inset 0 0 0 1px rgba(255,190,0,.9),inset 0 0 0 1.5px rgba(255,220,65,.68),inset 0 0 0 2px rgba(255,246,190,.4)}
-.pricing-card:nth-child(5){background:linear-gradient(115deg,rgba(0,200,255,.22),rgba(83,109,254,.18) 22%,rgba(180,76,255,.17) 42%,rgba(255,101,200,.17) 60%,rgba(73,227,194,.22) 82%,rgba(0,200,255,.22));box-shadow:inset 0 0 0 .5px rgba(0,200,255,.95),inset 0 0 0 1px rgba(83,109,254,.72),inset 0 0 0 1.5px rgba(180,76,255,.46),inset 0 0 0 2px rgba(221,248,255,.38)}
-.pricing-card h3,.pricing-card .pricing-price,.pricing-card .pricing-unit,.pricing-card .pricing-details{position:relative;z-index:1}
-.pricing-card .checkout-test{position:relative;z-index:1}
-
+/* 料金プラン：控えめな色面と上質な細い多重ライン */
+.pricing-card{position:relative;overflow:hidden;border:1px solid rgba(150,165,180,.2);border-radius:14px;isolation:isolate;box-shadow:0 5px 14px rgba(30,50,75,.07),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .2s ease,box-shadow .2s ease}
+.pricing-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:14px 14px 0 0;opacity:.9}
+.pricing-card:nth-child(1){background:linear-gradient(160deg,#fff 0%,#f7f8fa 100%);--pc-accent:#66717e;--pc-soft:rgba(102,113,126,.12);--pc-ring:rgba(102,113,126,.52)}
+.pricing-card:nth-child(2){background:linear-gradient(160deg,#fbfff3 0%,#fff 100%);--pc-accent:#8eae27;--pc-soft:rgba(168,207,53,.10);--pc-ring:rgba(168,207,53,.58)}
+.pricing-card:nth-child(3){background:linear-gradient(160deg,#f2f8ff 0%,#fff 100%);--pc-accent:#0875f5;--pc-soft:rgba(0,112,255,.10);--pc-ring:rgba(0,92,255,.62)}
+.pricing-card:nth-child(4){background:linear-gradient(160deg,#fff9e9 0%,#fff 100%);--pc-accent:#d99100;--pc-soft:rgba(255,174,0,.12);--pc-ring:rgba(255,153,0,.68)}
+.pricing-card:nth-child(5){background:linear-gradient(145deg,rgba(231,250,255,.96),rgba(246,239,255,.94) 48%,rgba(233,255,249,.96));--pc-accent:#438fc2;--pc-soft:rgba(83,109,254,.10);--pc-ring:rgba(83,109,254,.48)}
+.pricing-card:before{background:linear-gradient(90deg,transparent,var(--pc-accent),transparent)}
+.pricing-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;box-shadow:inset 0 0 0 .5px var(--pc-ring),inset 0 0 0 1px color-mix(in srgb,var(--pc-ring) 55%,transparent),inset 0 0 0 1.5px rgba(255,255,255,.72)}
+.pricing-card h3,.pricing-card .pricing-price,.pricing-card .pricing-unit,.pricing-card .pricing-details,.pricing-card .checkout-test{position:relative;z-index:1}
+.pricing-card h3{color:var(--pc-accent);letter-spacing:.02em}
+.pricing-card .pricing-price{color:#1b3045}
+.pricing-card .pricing-details{border-top-color:var(--pc-soft)}
+.pricing-card .checkout-test{box-shadow:0 2px 5px rgba(25,45,70,.08)}
+.pricing-card:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(30,50,75,.10),inset 0 1px 0 rgba(255,255,255,.95)}
 .pricing-card .checkout-test{width:100%;margin-top:16px}
 .pricing-note{margin-top:14px}
 #paymentNotice{margin-top:16px}
