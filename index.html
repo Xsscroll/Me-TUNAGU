@@ -353,6 +353,41 @@ main{padding:22px 14px 40px}
 <div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
 <div id="adminListings"></div>
 </section>
+
+<section class="panel" id="contactArea">
+<h2>お問い合わせ</h2>
+<p class="muted">掲載内容やアカウント、不具合などについて運営者へ連絡できます。返信が必要な場合は、受信可能なメールアドレスを入力してください。</p>
+<form id="contactForm">
+  <div class="field">
+    <label for="contactName">お名前・ニックネーム</label>
+    <input id="contactName" name="name" maxlength="40" required autocomplete="name" placeholder="例：CodeBoard利用者">
+  </div>
+  <div class="field">
+    <label for="contactEmail">返信先メールアドレス</label>
+    <input id="contactEmail" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="返信を受け取れるメールアドレス">
+  </div>
+  <div class="field">
+    <label for="contactCategory">お問い合わせ内容</label>
+    <select id="contactCategory" name="category" required>
+      <option value="掲載について">掲載について</option>
+      <option value="アカウントについて">アカウントについて</option>
+      <option value="不具合・改善要望">不具合・改善要望</option>
+      <option value="その他">その他</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="contactMessage">メッセージ</label>
+    <textarea id="contactMessage" name="message" rows="5" maxlength="2000" minlength="5" required placeholder="お問い合わせ内容を入力してください（2000文字以内）"></textarea>
+  </div>
+  <div class="hidden" aria-hidden="true">
+    <label for="contactWebsite">Website</label>
+    <input id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+  </div>
+  <button class="btn" id="sendContact" type="submit">送信する</button>
+  <p id="contactStatus" class="status hidden" role="status" aria-live="polite"></p>
+</form>
+<p class="note">送信内容と返信先メールアドレスは、お問い合わせへの対応にのみ使用します。送信内容は運営者のみ確認できます。</p>
+</section>
 </div>
 
 <section id="accountView" class="hidden">
@@ -449,7 +484,8 @@ main{padding:22px 14px 40px}
 
 <footer>
 Code Board｜開発版<br>
-掲載情報は運営者の審査を経て公開します。正式公開前に利用規約・プライバシーポリシー・問い合わせ窓口を整備してください。
+掲載情報は運営者の審査を経て公開します。<br>
+<a href="#contactArea">お問い合わせ</a>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1564,6 +1600,47 @@ async function reviewListing(id, newStatus, approveButton, rejectButton) {
 
 $("search").addEventListener("input", renderListings);
 $("category").addEventListener("change", renderListings);
+
+/* お問い合わせフォーム */
+$("contactForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = $("contactStatus");
+  const button = $("sendContact");
+  const name = $("contactName").value.trim();
+  const email = $("contactEmail").value.trim();
+  const category = $("contactCategory").value;
+  const message = $("contactMessage").value.trim();
+
+  if ($("contactWebsite").value) return;
+  if (!name || !email || message.length < 5) {
+    status.textContent = "入力内容を確認してください。";
+    status.classList.remove("hidden");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "送信中…";
+  status.classList.add("hidden");
+
+  const { error } = await sb.from("contact_messages").insert({
+    name, email, category, message
+  });
+
+  if (error) {
+    console.error("お問い合わせ送信エラー:", error);
+    status.textContent = "送信できませんでした。時間をおいて再度お試しください。";
+    status.classList.remove("hidden");
+    button.disabled = false;
+    button.textContent = "送信する";
+    return;
+  }
+
+  $("contactForm").reset();
+  status.textContent = "お問い合わせを受け付けました。ありがとうございます。";
+  status.classList.remove("hidden");
+  button.textContent = "送信済み";
+});
+
 </script>
 </body>
 </html>
