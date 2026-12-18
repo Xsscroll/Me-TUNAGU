@@ -160,6 +160,7 @@ main{padding:22px 14px 40px}
 <button id="homeNav">招待コードを探す</button>
 <button id="applyNav">掲載申請</button>
 <button id="accountNav" class="hidden">マイアカウント</button>
+<button id="adminNav" class="hidden">運営者</button>
 <button id="openAuth">ログイン・登録</button>
 <button id="logout" class="hidden">ログアウト</button>
 </nav>
@@ -347,6 +348,7 @@ main{padding:22px 14px 40px}
 </aside>
 </div>
 
+<section id="adminView" class="hidden">
 <section id="adminPanel" class="panel hidden">
 <h2>運営者専用｜掲載審査</h2>
 <p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
@@ -361,6 +363,7 @@ main{padding:22px 14px 40px}
   <button class="btn alt" id="refreshContacts" type="button">再読み込み</button>
 </div>
 <div id="adminContacts"></div>
+</section>
 </section>
 
 <section class="panel" id="contactArea">
@@ -589,6 +592,7 @@ function setUser(user) {
 
   $("openAuth").classList.toggle("hidden", !!user);
   $("accountNav").classList.toggle("hidden", !user);
+  $("adminNav").classList.toggle("hidden", !isAdmin());
   $("logout").classList.toggle("hidden", !user);
   $("authForm").classList.toggle("hidden", !!user);
   $("accountInfo").classList.toggle("hidden", !user);
@@ -620,6 +624,7 @@ function setUser(user) {
   }
 
   $("adminPanel").classList.toggle("hidden", !isAdmin());
+  $("adminView").classList.add("hidden");
 
   if (isAdmin()) {
     loadAdminListings();
@@ -635,6 +640,7 @@ function setUser(user) {
 function showHome() {
   $("homeView").classList.remove("hidden");
   $("accountView").classList.add("hidden");
+  $("adminView").classList.add("hidden");
 }
 
 function showAccount() {
@@ -644,6 +650,7 @@ function showAccount() {
   }
 
   $("homeView").classList.add("hidden");
+  $("adminView").classList.add("hidden");
   $("accountView").classList.remove("hidden");
   loadMyAccount();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -660,6 +667,13 @@ $("applyNav").onclick = () => {
 };
 
 $("accountNav").onclick = showAccount;
+$("adminNav").onclick = () => {
+  if (!isAdmin()) return;
+  $("homeView").classList.add("hidden");
+  $("accountView").classList.add("hidden");
+  $("adminView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 $("backHome").onclick = showHome;
 
 $("openAuth").onclick = () => {
