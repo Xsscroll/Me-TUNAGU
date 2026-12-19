@@ -881,8 +881,11 @@ $("applyNav").onclick = () => {
 
 $("accountNav").onclick = showAccount;
 $("adminNav").onclick = () => {
-  $("infoView").classList.add("hidden");
   if (!isAdmin()) return;
+  $("infoView").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
+  loadAdminListings();
+  loadAdminContacts();
   $("homeView").classList.add("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.remove("hidden");
