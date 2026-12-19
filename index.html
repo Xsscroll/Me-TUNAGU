@@ -1970,5 +1970,22 @@ document.querySelectorAll('.legal-doc a[href="#contactArea"]').forEach(a=>a.addE
  event.preventDefault(); showHome(); $("contactArea").scrollIntoView({block:"start"});
 }));
 </script>
+
+<script>
+/* 運営者タブの表示を最後に確定する */
+document.getElementById("adminNav").addEventListener("click", () => {
+  if (!isAdmin()) return;
+
+  document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("accountView").classList.add("hidden");
+  document.getElementById("infoView").classList.add("hidden");
+  document.getElementById("adminView").classList.remove("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+
+  loadAdminListings();
+  loadAdminContacts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+</script>
 </body>
 </html>
