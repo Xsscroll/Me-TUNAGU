@@ -1759,7 +1759,11 @@ async function loadAdminContacts() {
   }
 
   if (!data || data.length === 0) {
-    status.textContent = "現在、お問い合わせはありません。";
+    status.textContent = "お問い合わせ：0件";
+    const emptyCard = document.createElement("div");
+    emptyCard.className = "admin-card empty";
+    emptyCard.textContent = "現在、お問い合わせはありません。新しいお問い合わせが届くと、ここに表示されます。";
+    container.append(emptyCard);
     return;
   }
 
@@ -1809,7 +1813,11 @@ async function loadAdminListings() {
   }
 
   if (!data || data.length === 0) {
-    $("adminStatus").textContent = "現在、審査待ちの申請はありません。";
+    $("adminStatus").textContent = "審査待ち：0件";
+    const emptyCard = document.createElement("div");
+    emptyCard.className = "admin-card empty";
+    emptyCard.textContent = "現在、審査待ちの申請はありません。新しい掲載申請が届くと、ここに表示されます。";
+    $("adminListings").append(emptyCard);
     return;
   }
 
