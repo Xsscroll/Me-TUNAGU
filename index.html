@@ -265,6 +265,25 @@ main{padding:22px 14px 40px}
   box-shadow:0 3px 7px rgba(30,83,126,.20),inset 0 1px 0 rgba(255,255,255,.22)!important;
 }
 .btn:hover{filter:brightness(1.08);box-shadow:0 5px 11px rgba(30,83,126,.24)!important}
+
+/* プラン・投稿などを包む白いボードを、全プラン色が映えるクールグレーへ */
+.panel{
+  background:linear-gradient(145deg,#e5e9ef 0%,#dce1e8 52%,#d4dbe4 100%)!important;
+  border:1px solid #c5ced8!important;
+  box-shadow:
+    0 3px 7px rgba(30,45,65,.06),
+    0 12px 24px rgba(30,45,65,.10),
+    inset 0 1px 0 rgba(255,255,255,.88),
+    inset 0 -1px 0 rgba(125,143,164,.10)!important;
+  color:#172536!important;
+}
+.panel h2,.panel h3{color:#172536!important}
+.panel p,.panel label,.panel .muted{color:#435367}
+.panel .toolbar input,.panel .toolbar select,
+.panel .field input,.panel .field textarea,.panel .field select{
+  background:#fff!important;
+  color:#172536!important;
+}
 </style>
 </head>
 <body>
