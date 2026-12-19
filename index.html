@@ -499,23 +499,7 @@ main{padding:22px 14px 40px}
 </aside>
 </div>
 
-<section id="adminView" class="hidden">
-<section id="adminPanel" class="panel hidden">
-<h2>運営者専用｜掲載審査</h2>
-<p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
-<div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
-<div id="adminListings"></div>
 
-<hr>
-<h2>お問い合わせ管理</h2>
-<p class="muted">届いたお問い合わせを新しい順に表示します。返信先メールアドレスは運営者のみ確認できます。</p>
-<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-  <div id="contactAdminStatus" class="status" style="flex:1">お問い合わせを読み込んでいます。</div>
-  <button class="btn alt" id="refreshContacts" type="button">再読み込み</button>
-</div>
-<div id="adminContacts"></div>
-</section>
-</section>
 
 <section class="panel" id="contactArea">
 <h2>お問い合わせ</h2>
@@ -552,6 +536,24 @@ main{padding:22px 14px 40px}
 <p class="note">送信内容と返信先メールアドレスは、お問い合わせへの対応にのみ使用します。送信内容は運営者のみ確認できます。</p>
 </section>
 </div>
+
+<section id="adminView" class="hidden">
+<section id="adminPanel" class="panel hidden">
+<h2>運営者専用｜掲載審査</h2>
+<p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
+<div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
+<div id="adminListings"></div>
+
+<hr>
+<h2>お問い合わせ管理</h2>
+<p class="muted">届いたお問い合わせを新しい順に表示します。返信先メールアドレスは運営者のみ確認できます。</p>
+<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <div id="contactAdminStatus" class="status" style="flex:1">お問い合わせを読み込んでいます。</div>
+  <button class="btn alt" id="refreshContacts" type="button">再読み込み</button>
+</div>
+<div id="adminContacts"></div>
+</section>
+</section>
 
 <section id="infoView" class="hidden"><div class="panel"><h1>利用規約・各種情報</h1><p>各項目を押すと内容を確認できます。</p><details class="legal-doc" id="terms"><summary>利用規約</summary>
 <h2>Me-TUNAGU 利用規約</h2>
