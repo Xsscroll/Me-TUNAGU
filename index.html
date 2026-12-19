@@ -225,6 +225,46 @@ main{padding:22px 14px 40px}
 .pricing-card:nth-child(4){background:linear-gradient(160deg,#fff3cf 0%,#fff 100%)!important}
 .pricing-card:nth-child(5){background:linear-gradient(145deg,#e3faff,#f0eaff 48%,#e5fff4)!important}
 
+
+/* グレー背景の上で各項目を鮮やかに見せる配色 */
+.hero{
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(91,190,255,.30),transparent 42%),
+    linear-gradient(118deg,#e4f3ff 0%,#edf1ff 52%,#e4f8f7 100%)!important;
+  border:1px solid rgba(100,157,205,.34)!important;
+  box-shadow:0 8px 22px rgba(46,91,135,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+.hero .eyebrow{color:#2475a8!important}
+.hero h1{color:#163b60!important}
+.hero p{color:#425f7a!important}
+.panel{
+  background:linear-gradient(145deg,#ffffff 0%,#f8fbff 68%,#f1f7fc 100%)!important;
+  border:1px solid rgba(151,177,201,.48)!important;
+  box-shadow:0 4px 8px rgba(35,57,82,.045),0 11px 22px rgba(35,57,82,.075),inset 0 1px 0 rgba(255,255,255,.98)!important;
+}
+.panel h2{
+  border-left:4px solid #3696d5;
+  padding-left:11px;
+}
+.toolbar input,.toolbar select,.field input,.field textarea,.field select{
+  border-color:#c5d5e3;
+  box-shadow:inset 0 1px 3px rgba(30,65,95,.045),0 1px 0 rgba(255,255,255,.9);
+}
+.toolbar input:focus,.toolbar select:focus,.field input:focus,.field textarea:focus,.field select:focus{
+  outline:3px solid rgba(58,157,220,.16)!important;
+  border-color:#3998d2!important;
+}
+.tag{
+  background:linear-gradient(135deg,#e4f3ff,#eaf0ff)!important;
+  color:#27628d!important;
+  border:1px solid rgba(79,147,194,.18);
+}
+.btn{
+  background:linear-gradient(135deg,#267fbd 0%,#245b91 100%)!important;
+  border:1px solid #245b91!important;
+  box-shadow:0 3px 7px rgba(30,83,126,.20),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.btn:hover{filter:brightness(1.08);box-shadow:0 5px 11px rgba(30,83,126,.24)!important}
 </style>
 </head>
 <body>
