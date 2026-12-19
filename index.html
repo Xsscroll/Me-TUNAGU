@@ -284,6 +284,20 @@ main{padding:22px 14px 40px}
   background:#fff!important;
   color:#172536!important;
 }
+
+/* デスクトップ：左側を将来用の空きスペースとして確保し、一覧を中央寄りへ配置 */
+@media(min-width:761px){
+  .grid{
+    grid-template-columns:minmax(120px,.55fr) minmax(0,2fr) 290px!important;
+    gap:24px!important;
+  }
+  #listingArea{grid-column:2!important}
+  .grid>aside{grid-column:3!important}
+}
+/* モバイルでは空きスペースを作らず、従来どおり縦一列 */
+@media(max-width:760px){
+  #listingArea,.grid>aside{grid-column:1!important}
+}
 </style>
 </head>
 <body>
