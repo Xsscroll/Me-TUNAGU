@@ -308,6 +308,7 @@ main{padding:22px 14px 40px}
 <div class="brand">Me-<span>TUNAGU</span></div>
 <nav>
 <button id="homeNav">招待コードを探す</button>
+<button id="pricingNav">料金プラン</button>
 <button id="applyNav">掲載申請</button>
 <button id="accountNav" class="hidden">マイアカウント</button>
 <button id="adminNav" class="hidden">運営者</button>
@@ -325,7 +326,9 @@ main{padding:22px 14px 40px}
 <h1>招待キャンペーンを、<br>わかりやすく探す。</h1>
 <p>さまざまなサービスの招待特典を一覧で比較できます。利用前に、各サービスの最新の条件をご確認ください。</p>
 </section>
+</div>
 
+<div id="pricingView" class="hidden">
 <!-- 料金プラン -->
 <section class="panel" id="pricingArea">
 <h2>掲載プラン・料金</h2>
@@ -397,6 +400,7 @@ main{padding:22px 14px 40px}
 ※テスト接続では決済ページを開きません。実際の契約・購入は保護者の確認が必要です。
 </p>
 </section>
+</div>
 
 <div id="configNotice" class="status">
 初期設定が必要です。SupabaseのURLと公開キーを確認してください。
@@ -770,12 +774,8 @@ async function initialize() {
 
 async function updatePricingVisibility(user) {
   const pricingArea = $("pricingArea");
-  if (!user || !sb) {
-    pricingArea.classList.remove("hidden");
-    return;
-  }
-
-  pricingArea.classList.add("hidden");
+  pricingArea.classList.remove("hidden");
+  if (!user || !sb) return;
 
   const { data, error } = await sb
     .from("user_plans")
@@ -852,6 +852,7 @@ function setUser(user) {
 
 function showHome() {
   $("infoView").classList.add("hidden");
+  $("pricingView").classList.add("hidden");
   $("homeView").classList.remove("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.add("hidden");
@@ -859,6 +860,7 @@ function showHome() {
 
 function showAccount() {
   $("infoView").classList.add("hidden");
+  $("pricingView").classList.add("hidden");
   if (!currentUser) {
     alert("マイアカウントを利用するにはログインしてください。");
     return;
@@ -870,6 +872,17 @@ function showAccount() {
   loadMyAccount();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+function showPricing() {
+  $("homeView").classList.add("hidden");
+  $("accountView").classList.add("hidden");
+  $("adminView").classList.add("hidden");
+  $("infoView").classList.add("hidden");
+  $("pricingView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("pricingNav").onclick = showPricing;
 
 $("homeNav").onclick = () => {
   showHome();
@@ -1957,6 +1970,7 @@ $("contactForm").addEventListener("submit", async (event) => {
 <script>
 function showInfo(id) {
   $("homeView").classList.add("hidden");
+  $("pricingView").classList.add("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.add("hidden");
   $("infoView").classList.remove("hidden");
@@ -1979,6 +1993,7 @@ document.getElementById("adminNav").addEventListener("click", () => {
   if (!isAdmin()) return;
 
   document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("pricingView").classList.add("hidden");
   document.getElementById("accountView").classList.add("hidden");
   document.getElementById("infoView").classList.add("hidden");
   document.getElementById("adminView").classList.remove("hidden");
