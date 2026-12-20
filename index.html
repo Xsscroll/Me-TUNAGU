@@ -135,11 +135,11 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .limit-modal-panel h2{font-size:21px;margin:0 35px 8px 0;color:#1b3045}
 .limit-modal-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#536477;font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}
 .limit-plan-list{display:grid;gap:8px;margin:18px 0}
-.limit-plan-row{display:grid;grid-template-columns:1fr 1.35fr .8fr;gap:8px;align-items:center;padding:12px 13px;border:1px solid #dfe5eb;border-radius:9px;background:#f8fafc;font-size:14px}
+.limit-plan-row{display:grid;grid-template-columns:1fr 1.35fr .8fr auto;gap:8px;align-items:center;padding:12px 13px;border:1px solid #dfe5eb;border-radius:9px;background:#f8fafc;font-size:14px}
 .limit-plan-row strong{color:#1b3045}
-.limit-plan-row span:last-child{text-align:right;font-weight:700;color:#245b82}
+.limit-plan-row span:nth-child(3){text-align:right;font-weight:700;color:#245b82}.limit-plan-row .checkout-test{padding:7px 9px;font-size:12px;white-space:nowrap}
 .limit-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-@media(max-width:480px){.limit-modal-panel{padding:21px 16px}.limit-plan-row{grid-template-columns:.9fr 1.3fr .7fr;font-size:12px;padding:10px 8px}}
+@media(max-width:480px){.limit-modal-panel{padding:21px 16px}.limit-plan-row{grid-template-columns:.8fr 1.15fr .65fr auto;font-size:11px;padding:9px 6px;gap:5px}.limit-plan-row .checkout-test{padding:6px 7px;font-size:10px}}
 
 
 /* マイアカウント */
@@ -420,18 +420,18 @@ main{padding:22px 14px 40px}
   <section class="limit-modal-panel">
     <button type="button" class="limit-modal-close" id="closeLimitPlanModal" aria-label="閉じる">×</button>
     <h2 id="limitPlanTitle">掲載上限に達しています</h2>
-    <p class="muted">現在のプランでは、これ以上の掲載申請を受け付けられません。掲載数を増やす場合は、プラン内容をご確認ください。</p>
+    <p class="muted">現在のプランでは、これ以上の掲載申請を受け付けられません。掲載数を増やす場合は、プラン内容をご確認ください。</p>\n    <div id="limitModalPaymentNotice" class="status hidden" role="status"></div>
     <div class="limit-plan-list">
       <div class="limit-plan-row"><strong>FREE</strong><span>無料</span><span>2件</span></div>
-      <div class="limit-plan-row"><strong>mini</strong><span>300円／30日</span><span>10件</span></div>
-      <div class="limit-plan-row"><strong>スタンダード</strong><span>980円／30日</span><span>30件</span></div>
-      <div class="limit-plan-row"><strong>Pro</strong><span>2,480円／30日</span><span>無制限</span></div>
-      <div class="limit-plan-row"><strong>永久</strong><span>29,800円／一回限り</span><span>無制限</span></div>
+      <div class="limit-plan-row"><strong>mini</strong><span>300円／30日</span><span>10件</span><button class="btn checkout-test" data-plan="mini" type="button">テスト接続</button></div>
+      <div class="limit-plan-row"><strong>スタンダード</strong><span>980円／30日</span><span>30件</span><button class="btn checkout-test" data-plan="スタンダード" type="button">テスト接続</button></div>
+      <div class="limit-plan-row"><strong>Pro</strong><span>2,480円／30日</span><span>無制限</span><button class="btn checkout-test" data-plan="Pro" type="button">テスト接続</button></div>
+      <div class="limit-plan-row"><strong>永久</strong><span>29,800円／一回限り</span><span>無制限</span><button class="btn checkout-test" data-plan="永久" type="button">テスト接続</button></div>
     </div>
     <p class="note">※掲載数は現在の掲載期間を基準に計算されます。料金プランの正式な利用・購入は、保護者と内容を確認してから行ってください。</p>
     <div class="limit-modal-actions">
       <button type="button" class="btn" id="goPricingFromLimit">料金プランを見る</button>
-      <button type="button" class="btn alt" id="closeLimitPlanModalSecondary">閉じる</button>
+      <button type="button" class="btn" id="closeLimitPlanModalSecondary">閉じる</button>
     </div>
   </section>
 </div>
@@ -949,7 +949,7 @@ $("openAuth").onclick = () => {
 
 /* Stripe接続確認 */
 function showPaymentNotice(message, isError = false) {
-  const notice = $("paymentNotice");
+  const notice = $("limitPlanModal").classList.contains("hidden")\n    ? $("paymentNotice")\n    : $("limitModalPaymentNotice");
 
   notice.textContent = message;
   notice.classList.remove("hidden");
