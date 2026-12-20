@@ -130,8 +130,11 @@ aside ul{padding-left:18px;margin:8px 0 0}
 
 #paymentNotice{margin-top:16px}
 .limit-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
-.limit-modal-backdrop{position:absolute;inset:0;background:rgba(12,25,40,.68)}
-.limit-modal-panel{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:25px;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+.limit-modal-backdrop{position:absolute;inset:0;background:rgba(12,25,40,.68);opacity:0;transition:opacity .24s ease}
+.limit-modal-panel{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:25px;box-shadow:0 18px 55px rgba(0,0,0,.28);opacity:0;transform:translateY(22px) scale(.985);transition:opacity .28s ease,transform .32s cubic-bezier(.2,.75,.25,1)}
+.limit-modal.is-visible .limit-modal-backdrop{opacity:1}
+.limit-modal.is-visible .limit-modal-panel{opacity:1;transform:translateY(0) scale(1)}
+@media(prefers-reduced-motion:reduce){.limit-modal-backdrop,.limit-modal-panel{transition:none!important}}
 .limit-modal-panel h2{font-size:21px;margin:0 35px 8px 0;color:#1b3045}
 .limit-modal-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#536477;font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}
 .limit-plan-list{display:grid;gap:8px;margin:18px 0}
@@ -1636,12 +1639,25 @@ function showStatus(message) {
 }
 
 function showLimitPlanModal() {
-  $("limitPlanModal").classList.remove("hidden");
+  const modal = $("limitPlanModal");
+  modal.classList.remove("hidden", "is-closing");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => modal.classList.add("is-visible"));
+  });
   $("closeLimitPlanModal").focus();
 }
 
 function closeLimitPlanModal() {
-  $("limitPlanModal").classList.add("hidden");
+  const modal = $("limitPlanModal");
+  if (modal.classList.contains("hidden")) return;
+  modal.classList.remove("is-visible");
+  modal.classList.add("is-closing");
+  window.setTimeout(() => {
+    if (modal.classList.contains("is-closing")) {
+      modal.classList.add("hidden");
+      modal.classList.remove("is-closing");
+    }
+  }, 330);
 }
 
 $("closeLimitPlanModal").onclick = closeLimitPlanModal;
