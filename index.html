@@ -950,7 +950,8 @@ $("openAuth").onclick = () => {
 /* Stripe接続確認 */
 function showPaymentNotice(message, isError = false) {
   const notice = $("limitPlanModal").classList.contains("hidden")
-    ? $("paymentNotice")\n    : $("limitModalPaymentNotice");
+    ? $("paymentNotice")
+    : $("limitModalPaymentNotice");
 
   notice.textContent = message;
   notice.classList.remove("hidden");
