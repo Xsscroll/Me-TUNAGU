@@ -127,7 +127,20 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .pricing-card:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(30,50,75,.10),inset 0 1px 0 rgba(255,255,255,.95)}
 .pricing-card .checkout-test{width:100%;margin-top:16px}
 .pricing-note{margin-top:14px}
+
 #paymentNotice{margin-top:16px}
+.limit-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
+.limit-modal-backdrop{position:absolute;inset:0;background:rgba(12,25,40,.68)}
+.limit-modal-panel{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:25px;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+.limit-modal-panel h2{font-size:21px;margin:0 35px 8px 0;color:#1b3045}
+.limit-modal-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#536477;font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}
+.limit-plan-list{display:grid;gap:8px;margin:18px 0}
+.limit-plan-row{display:grid;grid-template-columns:1fr 1.35fr .8fr;gap:8px;align-items:center;padding:12px 13px;border:1px solid #dfe5eb;border-radius:9px;background:#f8fafc;font-size:14px}
+.limit-plan-row strong{color:#1b3045}
+.limit-plan-row span:last-child{text-align:right;font-weight:700;color:#245b82}
+.limit-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:480px){.limit-modal-panel{padding:21px 16px}.limit-plan-row{grid-template-columns:.9fr 1.3fr .7fr;font-size:12px;padding:10px 8px}}
+
 
 /* マイアカウント */
 #accountView{font-size:17px;line-height:1.8}
@@ -400,6 +413,27 @@ main{padding:22px 14px 40px}
 ※テスト接続では決済ページを開きません。実際の契約・購入は保護者の確認が必要です。
 </p>
 </section>
+</div>
+
+<div id="limitPlanModal" class="limit-modal hidden" role="dialog" aria-modal="true" aria-labelledby="limitPlanTitle">
+  <div class="limit-modal-backdrop" data-close-limit-modal="true"></div>
+  <section class="limit-modal-panel">
+    <button type="button" class="limit-modal-close" id="closeLimitPlanModal" aria-label="閉じる">×</button>
+    <h2 id="limitPlanTitle">掲載上限に達しています</h2>
+    <p class="muted">現在のプランでは、これ以上の掲載申請を受け付けられません。掲載数を増やす場合は、プラン内容をご確認ください。</p>
+    <div class="limit-plan-list">
+      <div class="limit-plan-row"><strong>FREE</strong><span>無料</span><span>2件</span></div>
+      <div class="limit-plan-row"><strong>mini</strong><span>300円／30日</span><span>10件</span></div>
+      <div class="limit-plan-row"><strong>スタンダード</strong><span>980円／30日</span><span>30件</span></div>
+      <div class="limit-plan-row"><strong>Pro</strong><span>2,480円／30日</span><span>無制限</span></div>
+      <div class="limit-plan-row"><strong>永久</strong><span>29,800円／一回限り</span><span>無制限</span></div>
+    </div>
+    <p class="note">※掲載数は現在の掲載期間を基準に計算されます。料金プランの正式な利用・購入は、保護者と内容を確認してから行ってください。</p>
+    <div class="limit-modal-actions">
+      <button type="button" class="btn" id="goPricingFromLimit">料金プランを見る</button>
+      <button type="button" class="btn alt" id="closeLimitPlanModalSecondary">閉じる</button>
+    </div>
+  </section>
 </div>
 
 <div id="configNotice" class="status">
@@ -1579,6 +1613,11 @@ $("listingForm").onsubmit = async event => {
   const { error } = await sb.from("listings").insert(payload);
 
   if (error) {
+    const limitErrorText = String(error.message || "");
+    if (/掲載上限|上限に達|listing.?limit|limit.?reached/i.test(limitErrorText)) {
+      showLimitPlanModal();
+      return;
+    }
     return showStatus("申請できませんでした：" + error.message);
   }
 
@@ -1591,6 +1630,25 @@ function showStatus(message) {
   $("formStatus").textContent = message;
   $("formStatus").classList.remove("hidden");
 }
+
+function showLimitPlanModal() {
+  $("limitPlanModal").classList.remove("hidden");
+  $("closeLimitPlanModal").focus();
+}
+
+function closeLimitPlanModal() {
+  $("limitPlanModal").classList.add("hidden");
+}
+
+$("closeLimitPlanModal").onclick = closeLimitPlanModal;
+$("closeLimitPlanModalSecondary").onclick = closeLimitPlanModal;
+$("limitPlanModal").addEventListener("click", event => {
+  if (event.target.dataset.closeLimitModal === "true") closeLimitPlanModal();
+});
+$("goPricingFromLimit").onclick = () => {
+  closeLimitPlanModal();
+  showPricing();
+};
 
 /* 公開掲載一覧を取得 */
 async function loadListings() {
