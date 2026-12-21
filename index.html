@@ -895,6 +895,7 @@ function showHome() {
   $("infoView").classList.add("hidden");
   $("pricingView").classList.add("hidden");
   $("homeView").classList.remove("hidden");
+  $("homeContent").classList.remove("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.add("hidden");
 }
@@ -908,6 +909,7 @@ function showAccount() {
   }
 
   $("homeView").classList.add("hidden");
+  $("homeContent").classList.add("hidden");
   $("adminView").classList.add("hidden");
   $("accountView").classList.remove("hidden");
   loadMyAccount();
@@ -916,6 +918,7 @@ function showAccount() {
 
 function showPricing() {
   $("homeView").classList.add("hidden");
+  $("homeContent").classList.add("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.add("hidden");
   $("infoView").classList.add("hidden");
@@ -943,6 +946,7 @@ $("adminNav").onclick = () => {
   loadAdminListings();
   loadAdminContacts();
   $("homeView").classList.add("hidden");
+  $("homeContent").classList.add("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2049,6 +2053,7 @@ $("contactForm").addEventListener("submit", async (event) => {
 <script>
 function showInfo(id) {
   $("homeView").classList.add("hidden");
+  $("homeContent").classList.add("hidden");
   $("pricingView").classList.add("hidden");
   $("accountView").classList.add("hidden");
   $("adminView").classList.add("hidden");
@@ -2072,6 +2077,7 @@ document.getElementById("adminNav").addEventListener("click", () => {
   if (!isAdmin()) return;
 
   document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("homeContent").classList.add("hidden");
   document.getElementById("pricingView").classList.add("hidden");
   document.getElementById("accountView").classList.add("hidden");
   document.getElementById("infoView").classList.add("hidden");
