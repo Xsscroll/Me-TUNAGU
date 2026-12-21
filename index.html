@@ -1472,13 +1472,11 @@ $("autoContinueToggle").addEventListener("change", async () => {
 
   const { error } = await sb
     .from("user_settings")
-    .upsert({
-      user_id: userAtStart,
+    .update({
       auto_continue: requestedValue,
       updated_at: new Date().toISOString()
-    }, {
-      onConflict: "user_id"
-    });
+    })
+    .eq("user_id", userAtStart);
 
   if (!currentUser || currentUser.id !== userAtStart) return;
 
