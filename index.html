@@ -316,6 +316,7 @@ main{padding:22px 14px 40px}
   #listingArea,.grid>aside{grid-column:1!important}
 }
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}.legal-doc{background:#f5f7fa;border:1px solid #cfd8e1;border-radius:10px;margin:8px 0;padding:12px 16px;scroll-margin-top:16px}.legal-doc summary{cursor:pointer;font-weight:650;color:#254e6c}.legal-doc h2{font-size:20px}.legal-doc h3{font-size:16px;margin:18px 0 4px}.legal-doc p,.legal-doc ul{margin:4px 0 10px}.legal-doc p,.legal-doc li{overflow-wrap:anywhere}
+#homeView.hidden ~ #homeContent { display: none !important; }
 </style>
 </head>
 <body>
@@ -444,6 +445,7 @@ main{padding:22px 14px 40px}
 初期設定が必要です。SupabaseのURLと公開キーを確認してください。
 </div>
 
+<div id="homeContent">
 <div class="grid">
 <section id="listingArea">
 <div class="panel">
@@ -577,6 +579,7 @@ main{padding:22px 14px 40px}
 </form>
 <p class="note">送信内容と返信先メールアドレスは、お問い合わせへの対応にのみ使用します。送信内容は運営者のみ確認できます。</p>
 </section>
+</div>
 </div>
 
 <section id="adminView" class="hidden">
