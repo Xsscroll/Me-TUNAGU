@@ -1327,7 +1327,7 @@ async function loadMyAccount() {
       timeZone: "Asia/Tokyo"
     });
 
-  $("accountPlan").textContent = plan + (planData?.cancel_at_period_end === true ? "（解約予約済み）" : "");
+  $("accountPlan").textContent = plan + (plan !== "FREE" && planData?.cancel_at_period_end === true ? "（解約予約済み）" : "");
   $("pendingCount").textContent = pending + "件";
   $("approvedCount").textContent = approved + "件";
   $("rejectedCount").textContent = rejected + "件";
