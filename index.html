@@ -85,6 +85,8 @@ main{padding:34px 24px 56px}
 .btn.copy-code-btn{background:#1c5277;color:#fff;border-color:#1c5277}
 .btn.danger{background:#fff;color:#a33b3b;border-color:#d8aaaa}
 .btn.danger:hover{background:#fff4f4}
+.btn.danger{background:#b42323!important;border-color:#941b1b!important;color:#fff!important}
+.btn.danger:hover{background:#8f1d1d!important;filter:none!important}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .field{display:grid;gap:6px;margin-bottom:14px}
 .field label{font-size:13px;font-weight:650;color:#34495d}
@@ -680,6 +682,13 @@ main{padding:22px 14px 40px}
 <div id="planReservationContent" class="muted">予約情報を読み込んでいます。</div>
 </div>
 
+<div class="panel hidden" id="subscriptionManagementPanel">
+<h2>有料プランの解約</h2>
+<p class="muted">継続課金プランの次回更新を停止できます。解約しても、現在の契約期間が終了するまでは有料プランを利用できます。</p>
+<div id="subscriptionManagementStatus" class="status" role="status">契約状態を確認しています。</div>
+<button class="btn danger hidden" id="manageSubscriptionButton" type="button">有料プランを解約する</button>
+</div>
+
 <div class="panel">
 <h2>公開ニックネーム</h2>
 <p class="muted">公開一覧の投稿者名として表示されます。メールアドレスは公開されません。</p>
@@ -822,7 +831,7 @@ async function updatePricingVisibility(user) {
 
   const { data, error } = await sb
     .from("user_plans")
-    .select("plan_name,status,expires_at")
+    .select("plan_name,status,expires_at,stripe_subscription_id,cancel_at_period_end")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -1206,7 +1215,7 @@ async function loadMyAccount() {
 
   const [planResult, listingResult, settingsResult, reservationResult] = await Promise.all([
     sb.from("user_plans")
-      .select("plan_name,status,expires_at")
+      .select("plan_name,status,expires_at,stripe_subscription_id,cancel_at_period_end")
       .eq("user_id", userAtStart)
       .maybeSingle(),
 
@@ -1271,6 +1280,7 @@ async function loadMyAccount() {
       new Date(planData.expires_at).getTime() > now.getTime());
 
   const plan = planIsValid ? planData.plan_name : "FREE";
+  renderSubscriptionManagement(planData, plan, planIsValid);
 
   const limit = Object.prototype.hasOwnProperty.call(PLAN_LIMITS, plan)
     ? PLAN_LIMITS[plan]
@@ -1317,7 +1327,7 @@ async function loadMyAccount() {
       timeZone: "Asia/Tokyo"
     });
 
-  $("accountPlan").textContent = plan;
+  $("accountPlan").textContent = plan + (planData?.cancel_at_period_end === true ? "（解約予約済み）" : "");
   $("pendingCount").textContent = pending + "件";
   $("approvedCount").textContent = approved + "件";
   $("rejectedCount").textContent = rejected + "件";
@@ -1350,6 +1360,77 @@ async function loadMyAccount() {
   renderMyListings(listings);
   await loadAutoContinueSetting(userAtStart);
 }
+
+function renderSubscriptionManagement(planData, plan, planIsValid) {
+  const panel = $("subscriptionManagementPanel");
+  const button = $("manageSubscriptionButton");
+  const status = $("subscriptionManagementStatus");
+  button.classList.add("hidden");
+  button.disabled = false;
+
+  if (!planIsValid || !["mini", "スタンダード", "Pro"].includes(plan)
+      || !planData?.stripe_subscription_id) {
+    panel.classList.add("hidden");
+    return;
+  }
+
+  panel.classList.remove("hidden");
+  if (planData.cancel_at_period_end === true) {
+    status.textContent = "解約予約済みです。次回更新は停止されますが、現在の契約終了日時（" +
+      new Date(planData.expires_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) +
+      "）までは有料プランを利用できます。";
+    button.textContent = "解約予約を取り消す";
+    button.dataset.action = "resume";
+    button.classList.remove("danger");
+  } else {
+    status.textContent = "現在、自動更新が有効です。解約すると次回更新が停止され、契約終了日時までは有料プランを利用できます。";
+    button.textContent = "有料プランを解約する";
+    button.dataset.action = "cancel";
+    button.classList.add("danger");
+  }
+  button.classList.remove("hidden");
+}
+
+$("manageSubscriptionButton").onclick = async () => {
+  if (!currentUser || !sb) return;
+  const button = $("manageSubscriptionButton");
+  const action = button.dataset.action;
+
+  if (action === "cancel") {
+    if (!confirm("有料プランの解約手続きを開始しますか？")) return;
+    if (!confirm("本当に解約しますか？次回の自動更新を停止します。現在の契約期間が終了するまでは有料プランを利用できます。")) return;
+  } else if (action === "resume") {
+    if (!confirm("解約予約を取り消して、自動更新を再開しますか？")) return;
+  } else {
+    return;
+  }
+
+  const actionAtStart = action;
+  button.disabled = true;
+  button.textContent = "処理しています…";
+  $("subscriptionManagementStatus").textContent = "Stripeの契約状態を更新しています。";
+
+  try {
+    const { data, error } = await sb.functions.invoke("codeboard-manage-subscription", {
+      body: { action: actionAtStart }
+    });
+    if (error) throw new Error(error.message || "契約状態を更新できませんでした。");
+    if (!data?.success || data.cancel_at_period_end !== (actionAtStart === "cancel")) {
+      throw new Error(data?.error || "更新結果を確認できませんでした。");
+    }
+
+    $("subscriptionManagementStatus").textContent = actionAtStart === "cancel"
+      ? "解約を予約しました。契約終了日時までは有料プランを利用できます。"
+      : "解約予約を取り消しました。自動更新が再開されます。";
+    await loadMyAccount();
+  } catch (error) {
+    console.error("有料プランの解約・再開エラー:", error);
+    $("subscriptionManagementStatus").textContent =
+      "処理に失敗しました。契約状態は再読み込みして確認してください。";
+    button.disabled = false;
+    await loadMyAccount();
+  }
+};
 
 function renderPlanReservation(result) {
   const container = $("planReservationContent");
