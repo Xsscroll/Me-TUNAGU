@@ -375,7 +375,7 @@ main{padding:22px 14px 40px}
 <p>掲載上限：10件</p>
 <p>掲載数を増やしたい方向け</p>
 </div>
-<button class="btn checkout-test" data-plan="mini" type="button">テスト接続を確認</button>
+<button class="btn checkout-test" data-plan="mini" type="button">テスト決済へ進む</button>
 </div>
 
 <div class="pricing-card">
@@ -386,7 +386,7 @@ main{padding:22px 14px 40px}
 <p>掲載上限：30件</p>
 <p>表示優先度アップ</p>
 </div>
-<button class="btn checkout-test" data-plan="スタンダード" type="button">テスト接続を確認</button>
+<button class="btn checkout-test" data-plan="スタンダード" type="button">テスト決済を確認</button>
 </div>
 
 <div class="pricing-card">
@@ -416,7 +416,7 @@ main{padding:22px 14px 40px}
 <p class="note pricing-note">
 ※掲載内容は運営者の審査を経て公開されます。料金・提供条件は正式提供前に確認してください。
 <br>
-※テスト接続では決済ページを開きません。実際の契約・購入は保護者の確認が必要です。
+※現在はStripeのテスト環境です。実際の請求は発生しません。実カード情報は入力しないでください。
 </p>
 </section>
 </div>
@@ -435,7 +435,7 @@ main{padding:22px 14px 40px}
       <div class="limit-plan-row"><strong>Pro</strong><span>2,480円／30日</span><span>無制限</span><button class="btn checkout-test" data-plan="Pro" type="button">テスト接続</button></div>
       <div class="limit-plan-row"><strong>永久</strong><span>29,800円／一回限り</span><span>無制限</span><button class="btn checkout-test" data-plan="永久" type="button">テスト接続</button></div>
     </div>
-    <p class="note">※掲載数は現在の掲載期間を基準に計算されます。料金プランの正式な利用・購入は、保護者と内容を確認してから行ってください。</p>
+    <p class="note">※掲載数は現在の掲載期間を基準に計算されます。ここではStripeのテスト環境のみを使用します。実カード情報は入力しないでください。</p>
     <div class="limit-modal-actions">
       <button type="button" class="btn" id="goPricingFromLimit">料金プランを見る</button>
       <button type="button" class="btn" id="closeLimitPlanModalSecondary">閉じる</button>
@@ -981,7 +981,7 @@ function showPaymentNotice(message, isError = false) {
   notice.style.color = isError ? "#8b3030" : "#34536a";
 }
 
-async function testCheckoutConnection(plan) {
+async function startTestCheckout(plan) {
   if (!sb) {
     showPaymentNotice(
       "Supabaseに接続できません。設定を確認してください。",
@@ -1033,7 +1033,7 @@ async function testCheckoutConnection(plan) {
   });
 
   showPaymentNotice(
-    plan + " のテスト接続を確認しています。"
+    plan + " のテスト決済ページを準備しています。"
   );
 
   try {
@@ -1042,7 +1042,7 @@ async function testCheckoutConnection(plan) {
       {
         body: {
           plan: plan,
-          test_only: true
+          test_only: false
         }
       }
     );
@@ -1077,16 +1077,9 @@ async function testCheckoutConnection(plan) {
       );
     }
 
-    /*
-      安全のため決済ページは開きません。
-      URLも画面には表示しません。
-      セッション作成の成功だけを確認します。
-    */
-
-    showPaymentNotice(
-      "接続成功：Stripeのテスト用Checkoutセッションを作成できました。" +
-      " 決済ページは開いていません。支払い操作は行っていません。"
-    );
+    showPaymentNotice("Stripeのテスト決済ページへ移動します。実カード情報は入力しないでください。");
+    window.location.assign(checkoutUrl.toString());
+    return;
 
   } catch (error) {
     console.error("Checkout処理エラー:", error);
@@ -1109,7 +1102,7 @@ async function testCheckoutConnection(plan) {
 
 document.querySelectorAll(".checkout-test").forEach(button => {
   button.addEventListener("click", () => {
-    testCheckoutConnection(button.dataset.plan);
+    startTestCheckout(button.dataset.plan);
   });
 });
 
