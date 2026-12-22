@@ -689,14 +689,6 @@ main{padding:22px 14px 40px}
 <button class="btn danger hidden" id="manageSubscriptionButton" type="button">有料プランを解約する</button>
 </div>
 
-<div class="panel hidden" id="cancelDemoPanel">
-<h2>管理者専用：解約表示テスト</h2>
-<p class="muted">表示のみのシミュレーションです。実際の契約・請求・掲載情報は変更しません。</p>
-<div id="cancelDemoStatus" class="status" role="status">テスト開始前</div>
-<button class="btn danger" id="cancelDemoButton" type="button">有料プランを解約する（テスト）</button>
-<button class="btn" id="cancelDemoReset" type="button">テストを終了</button>
-</div>
-
 <div class="panel">
 <h2>公開ニックネーム</h2>
 <p class="muted">公開一覧の投稿者名として表示されます。メールアドレスは公開されません。</p>
@@ -1200,37 +1192,8 @@ $("saveUsername").onclick = async () => {
   await loadListings();
 };
 
-let cancelDemoReserved = false;
-function renderCancelDemo() {
-  const panel = $("cancelDemoPanel");
-  panel.classList.toggle("hidden", !isAdmin());
-  if (!isAdmin()) { cancelDemoReserved = false; return; }
-  $("cancelDemoStatus").textContent = cancelDemoReserved
-    ? "テスト：解約予約済み（実際の契約変更なし）" : "テスト：解約予約なし";
-  $("cancelDemoButton").textContent = cancelDemoReserved
-    ? "解約予約を取り消す（テスト）" : "有料プランを解約する（テスト）";
-  $("cancelDemoButton").classList.toggle("danger", !cancelDemoReserved);
-}
-$("cancelDemoButton").onclick = () => {
-  if (!isAdmin()) return;
-  if (cancelDemoReserved) {
-    if (!confirm("テストの解約予約を取り消しますか？")) return;
-    cancelDemoReserved = false;
-  } else {
-    if (!confirm("解約の表示テストを開始しますか？")) return;
-    if (!confirm("本当にテストの解約予約を行いますか？実際の契約は変更しません。")) return;
-    cancelDemoReserved = true;
-  }
-  renderCancelDemo();
-};
-$("cancelDemoReset").onclick = () => {
-  cancelDemoReserved = false;
-  renderCancelDemo();
-  $("cancelDemoPanel").classList.add("hidden");
-};
 async function loadMyAccount() {
   if (!currentUser || !sb) return;
-  renderCancelDemo();
 
   const userAtStart = currentUser.id;
 
