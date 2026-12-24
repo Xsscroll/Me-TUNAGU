@@ -533,7 +533,7 @@ main{padding:22px 14px 40px}
 <input id="email" type="email" autocomplete="email">
 </div>
 <div class="field">
-<label for="password">パスワード（8文字以上）</label>
+<label for="password">パスワード（新規登録は12文字以上）</label>
 <input id="password" type="password" minlength="8" autocomplete="current-password">
 </div>
 <button class="btn" id="signup" type="button">新規登録</button>
@@ -1622,6 +1622,27 @@ function renderMyListings(listings) {
   }
 }
 
+// 新規登録専用のローカル強度チェック。パスワードを外部へ送信しません。
+function validateNewPassword(password, email) {
+  if (password.length < 12) return "新規登録のパスワードは12文字以上にしてください。";
+  if (password.length > 128) return "パスワードは128文字以内にしてください。";
+  const normalized = password.toLowerCase();
+  const commonPasswords = new Set([
+    "password123", "password1234", "qwerty123456", "123456789012",
+    "111111111111", "000000000000", "abcdefgh1234", "qwertyuiop12"
+  ]);
+  if (commonPasswords.has(normalized)) return "推測されやすいパスワードです。別のものを設定してください。";
+  if (/^(.)\\1{7,}$/.test(password)) return "同じ文字の繰り返しは避けてください。";
+  if (/^(0123456789|1234567890|abcdefghijk|qwertyuiop)$/i.test(password)) {
+    return "単純な連続パターンは使用できません。";
+  }
+  const localPart = (email.split("@")[0] || "").toLowerCase();
+  if (localPart.length >= 4 && normalized.includes(localPart)) {
+    return "メールアドレスの一部を含まないパスワードにしてください。";
+  }
+  return "";
+}
+
 $("signup").onclick = async () => {
   if (!sb) return alert("Supabaseの設定を確認してください。");
 
@@ -1629,7 +1650,7 @@ $("signup").onclick = async () => {
   const password = $("password").value;
 
   if (!email) return alert("メールアドレスを入力してください。");
-  if (password.length < 8) return alert("パスワードは8文字以上にしてください。");
+  const passwordError = validateNewPassword(password, email);\n  if (passwordError) return alert(passwordError);
 
   const { error } = await sb.auth.signUp({
     email,
