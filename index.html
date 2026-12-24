@@ -2140,6 +2140,12 @@ function showInfo(id) {
 $("infoNav").onclick = () => showInfo();
 document.querySelectorAll('.legal-links a[href^="#"]').forEach(a=>a.addEventListener('click',event=>{
  const id=a.getAttribute('href').slice(1);
+ if (id === "contactArea") {
+  event.preventDefault();
+  showHome();
+  $("contactArea").scrollIntoView({block:"start",behavior:"smooth"});
+  return;
+ }
  if (["terms","privacy","commerce"].includes(id)) { event.preventDefault(); showInfo(id); }
 }));
 document.querySelectorAll('.legal-doc a[href="#contactArea"]').forEach(a=>a.addEventListener('click',event=>{
