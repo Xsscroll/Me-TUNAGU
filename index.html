@@ -1650,7 +1650,8 @@ $("signup").onclick = async () => {
   const password = $("password").value;
 
   if (!email) return alert("メールアドレスを入力してください。");
-  const passwordError = validateNewPassword(password, email);\n  if (passwordError) return alert(passwordError);
+  const passwordError = validateNewPassword(password, email);
+  if (passwordError) return alert(passwordError);
 
   const { error } = await sb.auth.signUp({
     email,
