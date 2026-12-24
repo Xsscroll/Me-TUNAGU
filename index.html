@@ -1632,7 +1632,7 @@ function validateNewPassword(password, email) {
     "111111111111", "000000000000", "abcdefgh1234", "qwertyuiop12"
   ]);
   if (commonPasswords.has(normalized)) return "推測されやすいパスワードです。別のものを設定してください。";
-  if (/^(.)\\1{7,}$/.test(password)) return "同じ文字の繰り返しは避けてください。";
+  if (/^(.)\1{7,}$/.test(password)) return "同じ文字の繰り返しは避けてください。";
   if (/^(0123456789|1234567890|abcdefghijk|qwertyuiop)$/i.test(password)) {
     return "単純な連続パターンは使用できません。";
   }
