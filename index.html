@@ -538,7 +538,17 @@ main{padding:22px 14px 40px}
 </div>
 <button class="btn" id="signup" type="button">新規登録</button>
 <button class="btn" id="signin" type="button">ログイン</button>
+<button class="btn" id="forgotPassword" type="button">パスワードを忘れた場合</button>
 <p class="note">登録後、確認メールが届いた場合はメール内のリンクを開いてください。</p>
+</div>
+<div id="passwordRecoveryForm" class="hidden">
+  <p class="note">メールの再設定リンクから戻った後、新しいパスワードを設定してください。</p>
+  <div class="field">
+    <label for="newPassword">新しいパスワード（12文字以上）</label>
+    <input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+  </div>
+  <button class="btn" id="saveNewPassword" type="button">新しいパスワードを保存</button>
+  <p id="passwordRecoveryStatus" class="note" role="status"></p>
 </div>
 <div id="accountInfo" class="muted hidden"></div>
 </div>
@@ -817,8 +827,17 @@ async function initialize() {
 
   setUser(data.session?.user || null);
 
-  sb.auth.onAuthStateChange((_event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
     setUser(session?.user || null);
+    if (event === "PASSWORD_RECOVERY") {
+      $("authForm").classList.add("hidden");
+      $("accountInfo").classList.add("hidden");
+      $("passwordRecoveryForm").classList.remove("hidden");
+      $("passwordRecoveryStatus").textContent = "新しいパスワードを入力してください。";
+      $("newPassword").value = "";
+      showHome();
+      $("authPanel").scrollIntoView({ block: "center", behavior: "smooth" });
+    }
   });
 
   await loadListings();
@@ -1678,6 +1697,55 @@ $("signin").onclick = async () => {
   });
 
   if (error) alert(error.message);
+};
+
+$("forgotPassword").onclick = async () => {
+  if (!sb) return alert("Supabaseの設定を確認してください。");
+  const email = $("email").value.trim();
+  if (!email) return alert("登録時のメールアドレスを入力してください。");
+
+  const button = $("forgotPassword");
+  button.disabled = true;
+  button.textContent = "送信中…";
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://xsscroll.github.io/Me-TUNAGU/"
+  });
+  button.disabled = false;
+  button.textContent = "パスワードを忘れた場合";
+
+  if (error) {
+    alert("再設定メールを送信できませんでした。時間をおいて再度お試しください。");
+    return;
+  }
+  alert("再設定メールを送信しました。受信箱をご確認ください。メールが見つからない場合は迷惑メールフォルダもご確認ください。");
+};
+
+$("saveNewPassword").onclick = async () => {
+  if (!sb) return;
+  const email = currentUser?.email || $("email").value.trim();
+  const password = $("newPassword").value;
+  const passwordError = validateNewPassword(password, email);
+  if (passwordError) {
+    $("passwordRecoveryStatus").textContent = passwordError;
+    return;
+  }
+
+  const button = $("saveNewPassword");
+  button.disabled = true;
+  button.textContent = "保存中…";
+  const { error } = await sb.auth.updateUser({ password });
+  button.disabled = false;
+  button.textContent = "新しいパスワードを保存";
+
+  if (error) {
+    $("passwordRecoveryStatus").textContent = "保存できませんでした。再設定リンクの有効期限を確認し、必要なら再度メールを送信してください。";
+    return;
+  }
+
+  $("newPassword").value = "";
+  $("passwordRecoveryForm").classList.add("hidden");
+  $("passwordRecoveryStatus").textContent = "";
+  alert("パスワードを変更しました。");
 };
 
 $("logout").onclick = async () => {
