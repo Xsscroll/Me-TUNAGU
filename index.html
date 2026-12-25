@@ -368,6 +368,8 @@ main{padding:22px 14px 40px}
 /* スマートフォン専用広告：PC・タブレットでは非表示 */
 .mobile-ad-stack{display:none}
 @media(max-width:760px){
+  /* PC・タブレット用の広告8枠はスマートフォンでは表示しない */
+  .right-ad-panel{display:none!important}
   .mobile-ad-stack{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
   .mobile-ad-panel{display:block;padding:14px}
   .mobile-ad-panel.hidden{display:none!important}
