@@ -30,9 +30,9 @@ main{padding:34px 24px 56px}
 .service-nav-button:hover,.service-nav-button.is-selected{background:#edf4f8;border-color:#8daec4;color:#173e5b}
 .service-nav-button span:last-child{flex-shrink:0;color:#718092;font-size:10px}
 .service-nav-empty{font-size:12px;color:var(--muted);line-height:1.6}
-#adSlot{min-height:250px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#f8fafc,#eef2f6);border:1px dashed #b8c5d1;border-radius:10px;color:#738294;padding:16px}
-#adSlot strong{display:block;color:#52677a;font-size:13px}
-#adSlot span{display:block;margin-top:7px;font-size:11px}
+.ad-slot{min-height:250px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#f8fafc,#eef2f6);border:1px dashed #b8c5d1;border-radius:10px;color:#738294;padding:16px}
+.ad-slot strong{display:block;color:#52677a;font-size:13px}
+.ad-slot span{display:block;margin-top:7px;font-size:11px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}
 .panel h2{font-size:18px;margin:0 0 16px;color:#1b3045}
 .panel h3{font-size:15px;margin:0 0 12px;color:#1b3045}
@@ -213,7 +213,7 @@ main{padding:22px 14px 40px}
 #listingArea{order:1}
 #serviceNavPanel{order:2;position:static;max-height:none}
 #rightSidebar{order:3}
-#adSlot{min-height:130px}
+.ad-slot{min-height:130px}
 .toolbar select{width:135px}
 .panel{padding:17px}
 .card{padding:16px}
@@ -351,7 +351,7 @@ main{padding:22px 14px 40px}
   #serviceNavPanel{order:2!important}
   #rightSidebar{order:3!important}
   #serviceNavList{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-  #adSlot{min-height:180px}
+  .ad-slot{min-height:180px}
 }
 /* サービス一覧と広告は中央の掲示板と同じ幅で、その下に縦並び */
 #serviceNavPanel{
@@ -360,7 +360,7 @@ main{padding:22px 14px 40px}
   overflow:visible;
   width:100%;
 }
-#rightAdPanel{width:100%}
+.right-ad-panel{width:100%}
 @media(max-width:760px){
   #listingArea,#rightSidebar{grid-column:1!important}
 }
@@ -368,19 +368,26 @@ main{padding:22px 14px 40px}
   .grid{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
   #listingArea{order:1;grid-column:1!important}
   #rightSidebar{order:2;grid-column:1!important}
-  #adSlot{min-height:130px}
+  .ad-slot{min-height:130px}
 }
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}.legal-doc{background:#f5f7fa;border:1px solid #cfd8e1;border-radius:10px;margin:8px 0;padding:12px 16px;scroll-margin-top:16px}.legal-doc summary{cursor:pointer;font-weight:650;color:#254e6c}.legal-doc h2{font-size:20px}.legal-doc h3{font-size:16px;margin:18px 0 4px}.legal-doc p,.legal-doc ul{margin:4px 0 10px}.legal-doc p,.legal-doc li{overflow-wrap:anywhere}
 #homeView.hidden ~ #homeContent { display: none !important; }
 
-/* お問い合わせ欄を招待コード一覧と同じ中央列・同じ幅に揃える */
+/* お問い合わせ欄を上部の3列レイアウトと同じ中央列に揃える */
 .contact-grid{
   display:grid;
-  grid-template-columns:minmax(120px,.55fr) minmax(0,2fr) 290px;
-  gap:24px;
+  grid-template-columns:180px minmax(0,1fr) 250px;
+  gap:16px;
+  align-items:start;
 }
 .contact-grid-spacer{grid-column:1}
 #contactArea{grid-column:2;min-width:0}
+@media(min-width:761px) and (max-width:1100px){
+  .contact-grid{
+    grid-template-columns:minmax(120px,.72fr) minmax(280px,2fr) minmax(160px,.9fr);
+    gap:12px;
+  }
+}
 @media(max-width:760px){
   .contact-grid{grid-template-columns:minmax(0,1fr);gap:0}
   .contact-grid-spacer{display:none}
@@ -421,14 +428,14 @@ main{padding:22px 14px 40px}
     grid-column:3!important;grid-row:1!important;width:auto!important;max-width:none!important;
     min-width:0!important;margin:0!important;
   }
-  #rightAdPanel{width:100%!important}
+  .right-ad-panel{width:100%!important}
   #serviceNavList{grid-template-columns:1fr}
 }
 @media(min-width:761px) and (max-width:1100px){
   .grid{grid-template-columns:minmax(120px,.72fr) minmax(280px,2fr) minmax(160px,.9fr)!important;gap:12px!important}
   #serviceNavPanel,#listingArea,#rightSidebar{position:static!important}
   #serviceNavPanel{max-height:none!important}
-  #adSlot{min-height:150px}
+  .ad-slot{min-height:150px}
 }
 @media(max-width:760px){
   .grid{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}
@@ -439,7 +446,7 @@ main{padding:22px 14px 40px}
   #listingArea{order:1!important}
   #serviceNavPanel{order:2!important}
   #rightSidebar{order:3!important}
-  #adSlot{min-height:130px}
+  .ad-slot{min-height:130px}
 }
 
 </style>
@@ -655,11 +662,6 @@ main{padding:22px 14px 40px}
 
 
 <aside id="rightSidebar">
-<div class="panel hidden" id="rightAdPanel">
-<h3>広告</h3>
-<div id="adSlot"><div><strong>広告掲載スペース</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
-</div>
-
 <div class="panel">
 <h3>掲載について</h3>
 <p class="muted">現在は無料掲載のテスト運用です。申請内容は運営者が確認したうえで公開します。</p>
@@ -703,6 +705,19 @@ main{padding:22px 14px 40px}
   <p id="passwordRecoveryStatus" class="note" role="status"></p>
 </div>
 <div id="accountInfo" class="muted hidden"></div>
+</div>
+
+<div class="panel right-ad-panel hidden" id="rightAdPanel">
+<h3>広告</h3>
+<div class="ad-slot"><div><strong>広告掲載スペース 1</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
+</div>
+<div class="panel right-ad-panel hidden" id="rightAdPanel2">
+<h3>広告</h3>
+<div class="ad-slot"><div><strong>広告掲載スペース 2</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
+</div>
+<div class="panel right-ad-panel hidden" id="rightAdPanel3">
+<h3>広告</h3>
+<div class="ad-slot"><div><strong>広告掲載スペース 3</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
 </aside>
 </div>
@@ -1029,17 +1044,17 @@ async function initialize() {
 
 async function updateAdVisibility(user) {
   const requestId = ++adVisibilityRequest;
-  const panel = $("rightAdPanel");
-  if (!panel) return;
+  const panels = document.querySelectorAll(".right-ad-panel");
+  if (!panels.length) return;
 
   // 未ログイン利用者はFREE相当として広告枠を表示
   if (!user || !sb) {
-    panel.classList.remove("hidden");
+    panels.forEach(panel => panel.classList.remove("hidden"));
     return;
   }
 
   // プラン確認中は誤って有料会員に広告を見せない
-  panel.classList.add("hidden");
+  panels.forEach(panel => panel.classList.add("hidden"));
   const { data, error } = await sb
     .from("user_plans")
     .select("plan_name,status,expires_at")
@@ -1056,7 +1071,7 @@ async function updateAdVisibility(user) {
     && data.status === "active"
     && (!data.expires_at || new Date(data.expires_at).getTime() > Date.now());
   const isPaidPlan = isActive && data.plan_name !== "FREE";
-  panel.classList.toggle("hidden", !!isPaidPlan);
+  panels.forEach(panel => panel.classList.toggle("hidden", !!isPaidPlan));
 }
 
 
