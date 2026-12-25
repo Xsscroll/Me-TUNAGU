@@ -23,7 +23,16 @@ main{padding:34px 24px 56px}
 .eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#45657d;margin:0 0 10px}
 .hero h1{font-size:clamp(25px,4vw,36px);line-height:1.35;letter-spacing:-.7px;margin:0 0 10px;color:#152b40}
 .hero p{margin:0;max-width:660px;color:#506276;font-size:14px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
+.grid{display:grid;grid-template-columns:180px minmax(0,1fr) 270px;gap:18px;align-items:start}
+#serviceNavPanel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+#serviceNavList{display:grid;gap:6px}
+.service-nav-button{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:8px 9px;border:1px solid #e1e7ed;border-radius:7px;background:#fff;color:#29445c;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+.service-nav-button:hover,.service-nav-button.is-selected{background:#edf4f8;border-color:#8daec4;color:#173e5b}
+.service-nav-button span:last-child{flex-shrink:0;color:#718092;font-size:10px}
+.service-nav-empty{font-size:12px;color:var(--muted);line-height:1.6}
+#adSlot{min-height:250px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#f8fafc,#eef2f6);border:1px dashed #b8c5d1;border-radius:10px;color:#738294;padding:16px}
+#adSlot strong{display:block;color:#52677a;font-size:13px}
+#adSlot span{display:block;margin-top:7px;font-size:11px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}
 .panel h2{font-size:18px;margin:0 0 16px;color:#1b3045}
 .panel h3{font-size:15px;margin:0 0 12px;color:#1b3045}
@@ -201,6 +210,10 @@ nav{gap:16px;flex-wrap:wrap}
 main{padding:22px 14px 40px}
 .hero{padding:25px 21px}
 .grid{grid-template-columns:1fr;gap:4px}
+#listingArea{order:1}
+#serviceNavPanel{order:2;position:static;max-height:none}
+#rightSidebar{order:3}
+#adSlot{min-height:130px}
 .toolbar select{width:135px}
 .panel{padding:17px}
 .card{padding:16px}
@@ -501,6 +514,11 @@ main{padding:22px 14px 40px}
 
 <div id="homeContent">
 <div class="grid">
+<aside id="serviceNavPanel" class="panel">
+<h3>サービスから探す</h3>
+<p class="muted">掲載中のアプリ・サービスへ移動できます。</p>
+<div id="serviceNavList"><div class="service-nav-empty">サービス一覧を読み込んでいます。</div></div>
+</aside>
 <section id="listingArea">
 <div class="panel">
 <h2>招待コード一覧</h2>
@@ -561,7 +579,11 @@ main{padding:22px 14px 40px}
 </section>
 
 
-<aside>
+<aside id="rightSidebar">
+<div class="panel hidden" id="rightAdPanel">
+<h3>広告</h3>
+<div id="adSlot"><div><strong>広告掲載スペース</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
+</div>
 <div class="panel">
 <h3>掲載について</h3>
 <p class="muted">現在は無料掲載のテスト運用です。申請内容は運営者が確認したうえで公開します。</p>
@@ -863,6 +885,7 @@ const ADMIN_UID = "5e264f74-a535-4cc5-a38c-13468f57fa85";
 let sb = null;
 let currentUser = null;
 let allListings = [];
+let adVisibilityRequest = 0;
 let autoContinueValue = false;
 let checkoutProcessing = false;
 
@@ -928,6 +951,39 @@ async function initialize() {
 }
 
 
+async function updateAdVisibility(user) {
+  const requestId = ++adVisibilityRequest;
+  const panel = $("rightAdPanel");
+  if (!panel) return;
+
+  // 未ログイン利用者はFREE相当として広告枠を表示
+  if (!user || !sb) {
+    panel.classList.remove("hidden");
+    return;
+  }
+
+  // プラン確認中は誤って有料会員に広告を見せない
+  panel.classList.add("hidden");
+  const { data, error } = await sb
+    .from("user_plans")
+    .select("plan_name,status,expires_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (requestId !== adVisibilityRequest || !currentUser || currentUser.id !== user.id) return;
+  if (error) {
+    console.error("広告表示用プラン確認エラー:", error);
+    return;
+  }
+
+  const isActive = data
+    && data.status === "active"
+    && (!data.expires_at || new Date(data.expires_at).getTime() > Date.now());
+  const isPaidPlan = isActive && data.plan_name !== "FREE";
+  panel.classList.toggle("hidden", !!isPaidPlan);
+}
+
+
 async function updatePricingVisibility(user) {
   const pricingArea = $("pricingArea");
   pricingArea.classList.remove("hidden");
@@ -964,6 +1020,7 @@ async function updatePricingVisibility(user) {
 function setUser(user) {
   currentUser = user;
   updatePricingVisibility(user);
+  updateAdVisibility(user);
 
 
   $("openAuth").classList.toggle("hidden", !!user);
@@ -2124,7 +2181,51 @@ async function loadListings() {
 
 
   allListings = data || [];
+  renderServiceNavigation();
   renderListings();
+}
+
+
+function renderServiceNavigation() {
+  const container = $("serviceNavList");
+  if (!container) return;
+  container.replaceChildren();
+
+  const serviceCounts = new Map();
+  allListings.forEach(item => {
+    const name = String(item.service_name || "").trim();
+    if (!name) return;
+    serviceCounts.set(name, (serviceCounts.get(name) || 0) + 1);
+  });
+
+  const services = [...serviceCounts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0], "ja"));
+
+  if (!services.length) {
+    const empty = document.createElement("div");
+    empty.className = "service-nav-empty";
+    empty.textContent = "現在、掲載中のサービスはありません。";
+    container.append(empty);
+    return;
+  }
+
+  services.forEach(([name, count]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "service-nav-button";
+    const label = document.createElement("span");
+    label.textContent = name;
+    const number = document.createElement("span");
+    number.textContent = count + "件";
+    button.append(label, number);
+    button.addEventListener("click", () => {
+      $("search").value = name;
+      $("category").value = "";
+      renderListings();
+      $("listingArea").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    container.append(button);
+  });
 }
 
 
@@ -2513,6 +2614,10 @@ async function reviewListing(id, newStatus, approveButton, rejectButton) {
 
 
 $("search").addEventListener("input", renderListings);
+$("serviceNavList").addEventListener("click", event => {
+  const button = event.target.closest(".service-nav-button");
+  if (button) $("serviceNavList").querySelectorAll(".service-nav-button").forEach(item => item.classList.toggle("is-selected", item === button));
+});
 $("category").addEventListener("change", renderListings);
 
 
