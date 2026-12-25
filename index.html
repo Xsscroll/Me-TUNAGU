@@ -2441,7 +2441,7 @@ function normalizeServiceKey(value) {
     "youtube":"YouTube", "ユーチューブ":"YouTube", "x":"X", "twitter":"X", "ツイッター":"X"
   };
   if (autoServiceNameMap.has(compact)) return autoServiceNameMap.get(compact);
-  return aliases[compact] || compact;
+  return compactServiceName(aliases[compact] || compact);
 }
 async function loadApprovedServiceAliases() {
   const { data, error } = await sb.from("service_name_aliases")
@@ -2544,9 +2544,10 @@ function renderServiceNavigation() {
   });
 
   const preferred = {
-    "TikTok Lite":"TikTok Lite", "TikTok":"TikTok", "PayPay":"PayPay",
-    "LINE":"LINE", "Amazon":"Amazon", "楽天市場":"楽天市場",
-    "メルカリ":"メルカリ", "Instagram":"Instagram", "YouTube":"YouTube", "X":"X"
+    "tiktoklite":"TikTok Lite", "tiktok":"TikTok", "paypay":"PayPay",
+    "line":"LINE", "amazon":"Amazon", "楽天市場":"楽天市場",
+    "メルカリ":"メルカリ", "instagram":"Instagram", "youtube":"YouTube", "x":"X"
+  
   };
   const services = [...grouped.entries()].map(([key, group]) => {
     const label = preferred[key] || [...group.names.entries()]
