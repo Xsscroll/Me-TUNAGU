@@ -363,6 +363,36 @@ main{padding:22px 14px 40px}
 .right-ad-panel{width:100%}
 /* 右側の広告枠は縦に複数配置できるようコンパクトに統一 */
 .right-ad-panel .ad-slot{min-height:120px;padding:12px}
+/* スマートフォン専用広告：PC・タブレットでは非表示 */
+.mobile-ad-stack{display:none}
+@media(max-width:760px){
+  .mobile-ad-stack{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+  .mobile-ad-panel{display:block;padding:14px}
+  .mobile-ad-panel.hidden{display:none!important}
+  .mobile-ad-panel h3{margin:0 0 8px}
+  .mobile-ad-panel .ad-slot{min-height:105px;padding:10px}
+}
+/* スマートフォン専用ポップアップ広告 */
+#mobilePopupAd{display:none}
+@media(max-width:760px){
+  #mobilePopupAd.is-visible{
+    display:block;position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;
+    padding:16px 48px 14px 14px;background:#fff;border:1px solid #cbd5df;
+    border-radius:14px;box-shadow:0 8px 30px rgba(20,35,50,.24);
+  }
+  #mobilePopupAd .popup-ad-label{font-size:11px;color:#748294;margin:0 0 5px}
+  #mobilePopupAd .popup-ad-title{font-size:15px;font-weight:750;margin:0 0 5px;color:#24384b}
+  #mobilePopupAd .popup-ad-copy{font-size:12px;line-height:1.5;color:#5d6b78;margin:0 0 10px}
+  #mobilePopupAd .popup-ad-close{
+    position:absolute;right:9px;top:9px;width:38px;height:38px;border:0;border-radius:50%;
+    background:#e9eef3;color:#24384b;font-size:25px;line-height:1;cursor:pointer;
+  }
+  #mobilePopupAd .popup-ad-dismiss{
+    display:block;width:100%;min-height:38px;border:1px solid #b8c4cf;border-radius:8px;
+    background:#f5f7f9;color:#24384b;font-size:13px;font-weight:700;cursor:pointer;
+  }
+}
+
 @media(max-width:760px){
   #listingArea,#rightSidebar{grid-column:1!important}
 }
@@ -619,8 +649,11 @@ main{padding:22px 14px 40px}
 </div>
 </div>
 
-
-
+<div class="mobile-ad-stack" aria-label="スマートフォン向け広告">
+  <div class="panel mobile-ad-panel hidden"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 1</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
+  <div class="panel mobile-ad-panel hidden"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 2</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
+  <div class="panel mobile-ad-panel hidden"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 3</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
+</div>
 
 <div class="panel" id="applyArea">
 <h2>招待情報の掲載を申請</h2>
@@ -975,6 +1008,13 @@ main{padding:22px 14px 40px}
 </section>
 </main>
 
+<div id="mobilePopupAd" role="dialog" aria-label="広告" aria-modal="false">
+  <button type="button" class="popup-ad-close" id="closeMobilePopupAd" aria-label="広告を閉じる">×</button>
+  <p class="popup-ad-label">広告</p>
+  <p class="popup-ad-title">広告掲載スペース</p>
+  <p class="popup-ad-copy">広告配信の設定後に、こちらに広告が表示されます。</p>
+  <button type="button" class="popup-ad-dismiss" id="dismissMobilePopupAd">閉じる</button>
+</div>
 
 <footer>
 <strong>Me-TUNAGU｜開発版</strong><br>
@@ -1064,14 +1104,42 @@ async function initialize() {
 }
 
 
+let mobileAdsAllowed = false;
+let mobilePopupDismissed = false;
+let mobilePopupTimer = null;
+
+function scheduleMobilePopupAd() {
+  if (mobilePopupTimer) clearTimeout(mobilePopupTimer);
+  if (mobilePopupDismissed || !mobileAdsAllowed) return;
+  mobilePopupTimer = setTimeout(() => {
+    const isMobile = window.matchMedia("(max-width: 760px)").matches;
+    const isHome = !$("homeView").classList.contains("hidden")
+      && !$("homeContent").classList.contains("hidden");
+    if (isMobile && isHome && mobileAdsAllowed && !mobilePopupDismissed) {
+      $("mobilePopupAd").classList.add("is-visible");
+    }
+  }, 8000);
+}
+
+function closeMobilePopupAd() {
+  mobilePopupDismissed = true;
+  if (mobilePopupTimer) clearTimeout(mobilePopupTimer);
+  $("mobilePopupAd").classList.remove("is-visible");
+}
+
+$("closeMobilePopupAd").addEventListener("click", closeMobilePopupAd);
+$("dismissMobilePopupAd").addEventListener("click", closeMobilePopupAd);
+
 async function updateAdVisibility(user) {
   const requestId = ++adVisibilityRequest;
-  const panels = document.querySelectorAll(".right-ad-panel");
+  const panels = document.querySelectorAll(".right-ad-panel,.mobile-ad-panel");
   if (!panels.length) return;
 
   // 未ログイン利用者はFREE相当として広告枠を表示
   if (!user || !sb) {
+    mobileAdsAllowed = true;
     panels.forEach(panel => panel.classList.remove("hidden"));
+    scheduleMobilePopupAd();
     return;
   }
 
@@ -1093,7 +1161,10 @@ async function updateAdVisibility(user) {
     && data.status === "active"
     && (!data.expires_at || new Date(data.expires_at).getTime() > Date.now());
   const isPaidPlan = isActive && data.plan_name !== "FREE";
+  mobileAdsAllowed = !isPaidPlan;
   panels.forEach(panel => panel.classList.toggle("hidden", !!isPaidPlan));
+  if (mobileAdsAllowed) scheduleMobilePopupAd();
+  else $("mobilePopupAd").classList.remove("is-visible");
 }
 
 
@@ -1197,6 +1268,7 @@ function showHome() {
   $("accountView").classList.add("hidden");
   $("adminView").classList.add("hidden");
 }
+  if (typeof scheduleMobilePopupAd === "function") scheduleMobilePopupAd();
 
 
 function showAccount() {
