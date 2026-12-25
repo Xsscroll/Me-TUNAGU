@@ -2552,7 +2552,7 @@ function renderServiceGroupSuggestions(names) {
   names.forEach(name => {
     const key = Array.from(compactServiceName(name));
     const found = new Set();
-    for (let size = 2; size <= Math.min(6, key.length); size++) {
+    for (let size = 2; size <= Math.min(10, key.length); size++) {
       for (let i = 0; i <= key.length - size; i++) {
         const part = key.slice(i, i + size).join("");
         if (!ignored.has(part)) found.add(part);
@@ -2564,8 +2564,13 @@ function renderServiceGroupSuggestions(names) {
     });
   });
   const suggestions = [...hits.entries()]
-    .filter(([part, members]) => members.length >= 3)
-    .map(([part, members]) => ({ part, members, score: members.length * Array.from(part).length }))
+    .filter(([part, members]) => members.length >= 3 && members.length < names.length + 1)
+    .map(([part, members]) => {
+      const uniqueMembers = [...new Set(members)];
+      const totalLength = uniqueMembers.reduce((sum, name) => sum + Array.from(compactServiceName(name)).length, 0);
+      const coverage = uniqueMembers.reduce((sum, name) => sum + (compactServiceName(name).includes(part) ? Array.from(part).length : 0), 0) / Math.max(1, totalLength);
+      return { part, members: uniqueMembers, score: uniqueMembers.length * Array.from(part).length * coverage };
+    })
     .sort((a, b) => b.score - a.score || b.members.length - a.members.length || a.part.localeCompare(b.part, "ja"))
     .slice(0, 8);
   if (!suggestions.length) {
