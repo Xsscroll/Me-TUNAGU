@@ -88,7 +88,9 @@ main{padding:34px 24px 56px}
 .cardfoot a{color:#245b82;font-weight:650;text-decoration:none}
 .code-area{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .code-text{font-size:13px;font-weight:700;color:#243d53;overflow-wrap:anywhere}
-.btn{border:1px solid #1c5277;border-radius:9px;background:#1c5277;color:white;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.btn{border:1px solid #1c5277;border-radius:9px;background:#1c5277;color:#fff!important;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+/* 青い主要ボタンの文字色は常に白で統一 */
+button.btn:not(.alt),.btn.copy-code-btn,.checkout-test{color:#fff!important}
 .btn:hover{background:#163f5c}
 .btn.alt{background:#fff;color:#254e6c;border-color:#bdcbd6}
 .btn.alt:hover{background:#f1f5f8}
@@ -2597,7 +2599,17 @@ function renderServiceGroupEditor() {
   const title = $("serviceGroupTitle");
   const status = $("serviceGroupStatus");
   if (!list || !title || !status || !isAdmin()) return;
-  const names = [...new Set(allListings.map(item => String(item.service_name || "").trim()).filter(Boolean))]
+  // 承認済みグループに属する名前（別名・代表タイトル）は、新規グループの選択肢から除外する。
+  const groupedNameKeys = new Set();
+  approvedServiceAliases.forEach(row => {
+    const aliasKey = compactServiceName(row.alias_name);
+    const canonicalKey = compactServiceName(row.canonical_name);
+    if (aliasKey) groupedNameKeys.add(aliasKey);
+    if (canonicalKey) groupedNameKeys.add(canonicalKey);
+  });
+  const allNames = [...new Set(allListings.map(item => String(item.service_name || "").trim()).filter(Boolean))];
+  const names = allNames
+    .filter(name => !groupedNameKeys.has(compactServiceName(name)))
     .sort((a, b) => a.localeCompare(b, "ja"));
   list.replaceChildren();
   renderServiceGroupSuggestions(names);
