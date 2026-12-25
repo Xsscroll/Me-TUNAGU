@@ -837,6 +837,15 @@ main{padding:22px 14px 40px}
 <p class="muted">似ているサービス名を候補として表示します。内容を確認し、同じサービスの場合だけ統合してください。判断が難しいものは統合しないでください。</p>
 <div id="serviceAliasAdminStatus" class="status">候補を確認しています。</div>
 <div id="serviceAliasCandidates"></div>
+<div id="serviceGroupManager" class="admin-card" style="margin-top:14px">
+<h3>サービスをグループ化してタブ名を作成</h3>
+<p class="muted">同じサービスだと判断した名前を複数選び、代表タイトルを入力してください。タイトルに含まれる文字列と一致する名前は自動で選択候補になります。選択した名前は、今後すべてそのタイトルのタブにまとまります。</p>
+<label for="serviceGroupTitle">まとめ先のタブ名</label>
+<input id="serviceGroupTitle" type="text" maxlength="70" placeholder="例：ポケカ" style="width:100%;margin:6px 0 12px">
+<div id="serviceGroupNames" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0"></div>
+<button class="btn" id="saveServiceGroup" type="button">選択した名前をこのタブにまとめる</button>
+<p class="muted" id="serviceGroupStatus" role="status" aria-live="polite"></p>
+</div>
 
 <hr>
 <h2>お問い合わせ管理</h2>
@@ -2471,6 +2480,7 @@ async function loadAdminServiceAliases() {
   rebuildServiceNameMatching();
   renderServiceNavigation();
   renderServiceAliasCandidates();
+  renderServiceGroupEditor();
 }
 function renderServiceAliasCandidates() {
   if (!isAdmin()) return;
@@ -2531,6 +2541,64 @@ async function saveServiceAliasDecision(aliasName, canonicalName, decision) {
     ? "統合ルールを保存しました。公開一覧にも反映されます。"
     : "別サービスとして扱う設定を保存しました。";
 }
+function renderServiceGroupEditor() {
+  const list = $("serviceGroupNames");
+  const title = $("serviceGroupTitle");
+  const status = $("serviceGroupStatus");
+  if (!list || !title || !status || !isAdmin()) return;
+  const names = [...new Set(allListings.map(item => String(item.service_name || "").trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "ja"));
+  list.replaceChildren();
+  names.forEach((name, index) => {
+    const label = document.createElement("label");
+    label.style.cssText = "display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "service-group-choice";
+    checkbox.value = name;
+    checkbox.id = "serviceGroupChoice" + index;
+    const textNode = document.createElement("span");
+    textNode.textContent = name;
+    label.append(checkbox, textNode);
+    list.append(label);
+  });
+  title.oninput = () => {
+    const key = compactServiceName(title.value);
+    list.querySelectorAll(".service-group-choice").forEach(box => {
+      if (!key) return;
+      if (compactServiceName(box.value).includes(key)) box.checked = true;
+    });
+  };
+  const save = $("saveServiceGroup");
+  if (save) save.onclick = saveServiceGroup;
+  status.textContent = names.length
+    ? "掲載中のサービス名 " + names.length + "種類から、同じサービスの表記を選択できます。"
+    : "現在、掲載中のサービス名はありません。";
+}
+async function saveServiceGroup() {
+  if (!isAdmin()) return;
+  const title = String($("serviceGroupTitle").value || "").trim();
+  const status = $("serviceGroupStatus");
+  const selected = [...document.querySelectorAll(".service-group-choice:checked")].map(box => box.value);
+  if (!title) { status.textContent = "まとめ先のタブ名を入力してください。"; return; }
+  if (selected.length < 2) { status.textContent = "まとめるサービス名を2つ以上選択してください。"; return; }
+  const canonicalKey = compactServiceName(title);
+  if (selected.some(name => compactServiceName(name) === canonicalKey) && selected.length < 2) {
+    status.textContent = "まとめる名前を選択してください。"; return;
+  }
+  status.textContent = "グループ設定を保存しています…";
+  const rows = selected
+    .filter(name => compactServiceName(name) !== canonicalKey)
+    .map(name => ({ alias_name: name, canonical_name: title, decision: "approved", updated_at: new Date().toISOString() }));
+  if (!rows.length) { status.textContent = "選択した名前はすでに代表タイトルと同じです。"; return; }
+  const { error } = await sb.from("service_name_aliases").upsert(rows, { onConflict: "alias_name,canonical_name" });
+  if (error) { status.textContent = "保存できませんでした：" + error.message; return; }
+  await loadApprovedServiceAliases();
+  renderServiceNavigation();
+  renderListings();
+  await loadAdminServiceAliases();
+  status.textContent = "「" + title + "」に " + selected.length + "種類の表記をまとめました。公開一覧にも反映されます。";
+
 function renderServiceNavigation() {
   const container = $("serviceNavList");
   if (!container) return;
