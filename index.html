@@ -2144,15 +2144,10 @@ async function reviewListing(id, newStatus, approveButton, rejectButton) {
   approveButton.disabled = true;
   rejectButton.disabled = true;
 
-  const { data, error } = await sb
-    .from("listings")
-    .update({
-      status: newStatus,
-      reviewed_at: new Date().toISOString()
-    })
-    .eq("id", id)
-    .eq("status", "pending")
-    .select("id");
+  const { data, error } = await sb.rpc("admin_review_listing", {
+    p_listing_id: id,
+    p_new_status: newStatus
+  });
 
   if (error) {
     alert(actionName + "に失敗しました：" + error.message);
@@ -2161,13 +2156,23 @@ async function reviewListing(id, newStatus, approveButton, rejectButton) {
     return;
   }
 
-  if (!data || data.length === 0) {
-    alert("更新できませんでした。すでに審査済みの可能性があります。");
+  if (!data || data.ok !== true) {
+    alert("処理結果を確認できませんでした。");
     await loadAdminListings();
     return;
   }
 
-  alert("申請を" + actionName + "しました。");
+  if (newStatus === "approved") {
+    alert(
+      "申請を承認しました。\n" +
+      "重複していた審査待ち申請を " +
+      data.auto_rejected_count +
+      " 件、自動却下しました。"
+    );
+  } else {
+    alert("申請を却下しました。");
+  }
+
   await loadAdminListings();
   await loadListings();
 }
