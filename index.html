@@ -1257,6 +1257,7 @@ function setUser(user) {
   if (isAdmin()) {
     loadAdminListings();
     loadAdminContacts();
+    loadAdminServiceAliases();
   } else {
     $("adminListings").replaceChildren();
     $("adminStatus").textContent = "運営者アカウントでログインすると審査情報が表示されます。";
@@ -1328,6 +1329,7 @@ $("adminNav").onclick = () => {
   $("adminPanel").classList.remove("hidden");
   loadAdminListings();
   loadAdminContacts();
+  loadAdminServiceAliases();
   $("homeView").classList.add("hidden");
   $("homeContent").classList.add("hidden");
   $("accountView").classList.add("hidden");
@@ -2372,8 +2374,11 @@ async function loadListings() {
 
 
   allListings = data || [];
+  await loadApprovedServiceAliases();
+  rebuildServiceNameMatching();
   renderServiceNavigation();
   renderListings();
+  if (isAdmin()) renderServiceAliasCandidates();
 }
 
 
