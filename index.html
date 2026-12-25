@@ -842,8 +842,17 @@ main{padding:22px 14px 40px}
 <div id="serviceGroupManager" class="admin-card" style="margin-top:14px">
 <h3>サービスをグループ化してタブ名を作成</h3>
 <p class="muted">同じサービスだと判断した名前を複数選び、代表タイトルを入力してください。タイトルに含まれる文字列と一致する名前は自動で選択候補になります。選択した名前は、今後すべてそのタイトルのタブにまとまります。</p>
+<h4 style="margin:8px 0">既存のタブに追加する</h4>
+<p class="muted">すでに作成したグループを選び、下の未登録サービス名にチェックを入れて追加できます。既存のグループ名や登録済みの表記は変更しません。</p>
+<label for="existingServiceGroup">追加先の既存タブ</label>
+<select id="existingServiceGroup" style="width:100%;margin:6px 0 10px;padding:11px;border:1px solid #cfd8e1;border-radius:9px;background:#fff;color:var(--ink)">
+<option value="">既存タブを選択してください</option>
+</select>
+<button class="btn" id="addToExistingServiceGroup" type="button">選択した名前を既存タブに追加</button>
+<hr style="margin:18px 0">
+<h4 style="margin:8px 0">新しいタブを作成する</h4>
 <label for="serviceGroupTitle">まとめ先のタブ名</label>
-<input id="serviceGroupTitle" type="text" maxlength="70" placeholder="例：ポケカ" style="width:100%;margin:6px 0 12px">
+<input id="serviceGroupTitle" type="text" maxlength="70" placeholder="例：サービス名" style="width:100%;margin:6px 0 12px">
 <p class="muted">共通する文字列から自動抽出した候補</p>
 <div id="serviceGroupSuggestions" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px"></div>
 <div id="serviceGroupNames" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0"></div>
@@ -2612,6 +2621,28 @@ function renderServiceGroupEditor() {
     .filter(name => !groupedNameKeys.has(compactServiceName(name)))
     .sort((a, b) => a.localeCompare(b, "ja"));
   list.replaceChildren();
+  const existingSelect = $("existingServiceGroup");
+  if (existingSelect) {
+    existingSelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "既存タブを選択してください";
+    existingSelect.append(placeholder);
+    const groups = [...new Map(approvedServiceAliases.map(row => {
+      const titleText = String(row.canonical_name || "").trim();
+      return [compactServiceName(titleText), titleText];
+    }).filter(([key, value]) => key && value)).values()]
+      .sort((a, b) => a.localeCompare(b, "ja"));
+    groups.forEach(groupTitle => {
+      const option = document.createElement("option");
+      option.value = groupTitle;
+      option.textContent = groupTitle;
+      existingSelect.append(option);
+    });
+    existingSelect.disabled = groups.length === 0;
+  }
+  const addExisting = $("addToExistingServiceGroup");
+  if (addExisting) addExisting.onclick = addNamesToExistingServiceGroup;
   renderServiceGroupSuggestions(names);
   names.forEach((name, index) => {
     const label = document.createElement("label");
@@ -2638,6 +2669,28 @@ function renderServiceGroupEditor() {
     ? "掲載中のサービス名 " + names.length + "種類から、同じサービスの表記を選択できます。"
     : "現在、掲載中のサービス名はありません。";
 }
+async function addNamesToExistingServiceGroup() {
+  if (!isAdmin() || !sb) return;
+  const status = $("serviceGroupStatus");
+  const targetTitle = String($("existingServiceGroup")?.value || "").trim();
+  const selected = [...document.querySelectorAll(".service-group-choice:checked")].map(box => box.value);
+  if (!targetTitle) { status.textContent = "追加先の既存タブを選択してください。"; return; }
+  if (!selected.length) { status.textContent = "追加するサービス名を1つ以上選択してください。"; return; }
+  const targetKey = compactServiceName(targetTitle);
+  const rows = selected
+    .filter(name => compactServiceName(name) !== targetKey)
+    .map(name => ({ alias_name: name, canonical_name: targetTitle, decision: "approved", updated_at: new Date().toISOString() }));
+  if (!rows.length) { status.textContent = "選択した名前は追加先のタブ名と同じです。"; return; }
+  status.textContent = "既存タブにサービス名を追加しています…";
+  const { error } = await sb.from("service_name_aliases").upsert(rows, { onConflict: "alias_name,canonical_name" });
+  if (error) { status.textContent = "追加できませんでした：" + error.message; return; }
+  await loadApprovedServiceAliases();
+  renderServiceNavigation();
+  renderListings();
+  await loadAdminServiceAliases();
+  status.textContent = "「" + targetTitle + "」に " + rows.length + "種類のサービス名を追加しました。既存のグループ設定は維持されています。";
+}
+
 async function saveServiceGroup() {
   if (!isAdmin()) return;
   const title = String($("serviceGroupTitle").value || "").trim();
