@@ -832,6 +832,11 @@ main{padding:22px 14px 40px}
 <div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
 <div id="adminListings"></div>
 
+<hr>
+<h2>サービス名の統合候補</h2>
+<p class="muted">似ているサービス名を候補として表示します。内容を確認し、同じサービスの場合だけ統合してください。判断が難しいものは統合しないでください。</p>
+<div id="serviceAliasAdminStatus" class="status">候補を確認しています。</div>
+<div id="serviceAliasCandidates"></div>
 
 <hr>
 <h2>お問い合わせ管理</h2>
@@ -2372,25 +2377,155 @@ async function loadListings() {
 }
 
 
-// アプリ名の表記ゆれを統一する。曖昧な名称は無理に統合しない。
-function normalizeServiceKey(value) {
-  const compact = String(value || "").normalize("NFKC").toLowerCase()
+// 表記を比較用に整える。サービス名の意味を推測して勝手に同一視はしない。
+function compactServiceName(value) {
+  return String(value || "").normalize("NFKC").toLowerCase()
     .replace(/[\\s\\u3000・･_＿‐‑‒–—―ー「」『』【】［］\\[\\]（）(){}<>＜＞.,，。:：;；!！?？'＇"”’]/g, "");
+}
+function serviceNameSimilarity(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = previous[0]; previous[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = previous[j];
+      previous[j] = Math.min(previous[j] + 1, previous[j - 1] + 1,
+        diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return 1 - previous[b.length] / Math.max(a.length, b.length);
+}
+let approvedServiceAliases = [];
+let rejectedServiceAliasPairs = [];
+let autoServiceNameMap = new Map();
+let approvedServiceLabelMap = new Map();
+
+function rebuildServiceNameMatching() {
+  autoServiceNameMap = new Map();
+  approvedServiceLabelMap = new Map();
+  approvedServiceAliases.forEach(row => {
+    const a = compactServiceName(row.alias_name);
+    const c = compactServiceName(row.canonical_name);
+    if (a && c) {
+      autoServiceNameMap.set(a, c);
+      approvedServiceLabelMap.set(c, row.canonical_name.trim());
+    }
+  });
+  const counts = new Map();
+  allListings.forEach(item => {
+    const key = compactServiceName(item.service_name);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  });
+  const names = [...counts.keys()];
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const a = names[i], b = names[j];
+    if (autoServiceNameMap.has(a) || autoServiceNameMap.has(b)) continue;
+    if (Math.min(a.length, b.length) < 6) continue;
+    if (serviceNameSimilarity(a, b) >= 0.97) {
+      const canonical = counts.get(a) >= counts.get(b) ? a : b;
+      autoServiceNameMap.set(a, canonical);
+      autoServiceNameMap.set(b, canonical);
+    }
+  }
+}
+function normalizeServiceKey(value) {
+  const compact = compactServiceName(value);
   const aliases = {
     "tiktoklite":"TikTok Lite", "tiktokライト":"TikTok Lite", "ティックトックライト":"TikTok Lite",
     "tiktok":"TikTok", "ティックトック":"TikTok",
-    "paypay":"PayPay", "ぺいぺい":"PayPay",
-    "line":"LINE", "ライン":"LINE",
-    "amazon":"Amazon", "アマゾン":"Amazon",
-    "楽天市場":"楽天市場", "らくてんいちば":"楽天市場",
-    "mercari":"メルカリ", "メルカリ":"メルカリ",
-    "instagram":"Instagram", "インスタグラム":"Instagram",
-    "youtube":"YouTube", "ユーチューブ":"YouTube",
-    "x":"X", "twitter":"X", "ツイッター":"X"
+    "paypay":"PayPay", "ぺいぺい":"PayPay", "line":"LINE", "ライン":"LINE",
+    "amazon":"Amazon", "アマゾン":"Amazon", "楽天市場":"楽天市場", "らくてんいちば":"楽天市場",
+    "mercari":"メルカリ", "メルカリ":"メルカリ", "instagram":"Instagram", "インスタグラム":"Instagram",
+    "youtube":"YouTube", "ユーチューブ":"YouTube", "x":"X", "twitter":"X", "ツイッター":"X"
   };
+  if (autoServiceNameMap.has(compact)) return autoServiceNameMap.get(compact);
   return aliases[compact] || compact;
 }
-
+async function loadApprovedServiceAliases() {
+  const { data, error } = await sb.from("service_name_aliases")
+    .select("alias_name,canonical_name").eq("decision", "approved");
+  if (error) {
+    console.warn("サービス名統合ルールを読み込めませんでした:", error);
+    approvedServiceAliases = [];
+  } else approvedServiceAliases = data || [];
+  rebuildServiceNameMatching();
+}
+async function loadAdminServiceAliases() {
+  if (!isAdmin() || !sb) return;
+  const status = $("serviceAliasAdminStatus");
+  if (!status) return;
+  status.textContent = "統合ルールを読み込んでいます。";
+  const { data, error } = await sb.from("service_name_aliases")
+    .select("id,alias_name,canonical_name,decision");
+  if (!isAdmin()) return;
+  if (error) { status.textContent = "統合ルールを読み込めませんでした：" + error.message; return; }
+  approvedServiceAliases = (data || []).filter(row => row.decision === "approved");
+  rejectedServiceAliasPairs = (data || []).filter(row => row.decision === "rejected");
+  rebuildServiceNameMatching();
+  renderServiceNavigation();
+  renderServiceAliasCandidates();
+}
+function renderServiceAliasCandidates() {
+  if (!isAdmin()) return;
+  const container = $("serviceAliasCandidates"), status = $("serviceAliasAdminStatus");
+  if (!container || !status) return;
+  container.replaceChildren();
+  const unique = new Map();
+  allListings.forEach(item => {
+    const name = String(item.service_name || "").trim(), key = compactServiceName(name);
+    if (name && key && !unique.has(key)) unique.set(key, name);
+  });
+  const names = [...unique.entries()], candidates = [];
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const [keyA, nameA] = names[i], [keyB, nameB] = names[j];
+    if (normalizeServiceKey(nameA) === normalizeServiceKey(nameB)) continue;
+    const decided = [...approvedServiceAliases, ...rejectedServiceAliasPairs].some(row =>
+      (compactServiceName(row.alias_name) === keyA && compactServiceName(row.canonical_name) === keyB) ||
+      (compactServiceName(row.alias_name) === keyB && compactServiceName(row.canonical_name) === keyA));
+    if (decided || Math.min(keyA.length, keyB.length) < 4) continue;
+    const score = serviceNameSimilarity(keyA, keyB);
+    if (score >= 0.68 && score < 0.97) candidates.push({ nameA, nameB, score });
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  const shown = candidates.slice(0, 30);
+  status.textContent = shown.length
+    ? "統合候補：" + shown.length + "組（最大30組）。似ているだけの場合は統合しないでください。"
+    : "現在、確認が必要な統合候補はありません。";
+  shown.forEach(candidate => {
+    const card = document.createElement("div"); card.className = "admin-card";
+    const heading = document.createElement("h3");
+    heading.textContent = candidate.nameA + " ／ " + candidate.nameB;
+    const score = document.createElement("p");
+    score.textContent = "文字列の類似度：" + Math.round(candidate.score * 100) + "%（候補提示用の目安）";
+    const actions = document.createElement("div");
+    actions.style.display = "flex"; actions.style.flexWrap = "wrap"; actions.style.gap = "8px";
+    const button = (label, fn, secondary) => {
+      const el = document.createElement("button"); el.type = "button";
+      el.className = secondary ? "btn alt" : "btn"; el.textContent = label;
+      el.addEventListener("click", fn); return el;
+    };
+    actions.append(
+      button("「" + candidate.nameA + "」を「" + candidate.nameB + "」に統合", () => saveServiceAliasDecision(candidate.nameA, candidate.nameB, "approved")),
+      button("「" + candidate.nameB + "」を「" + candidate.nameA + "」に統合", () => saveServiceAliasDecision(candidate.nameB, candidate.nameA, "approved")),
+      button("別サービスとして扱う", () => saveServiceAliasDecision(candidate.nameA, candidate.nameB, "rejected"), true));
+    card.append(heading, score, actions); container.append(card);
+  });
+}
+async function saveServiceAliasDecision(aliasName, canonicalName, decision) {
+  if (!isAdmin()) return;
+  const status = $("serviceAliasAdminStatus"); status.textContent = "統合ルールを保存しています。";
+  const { error } = await sb.from("service_name_aliases").upsert({
+    alias_name: aliasName, canonical_name: canonicalName, decision,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "alias_name,canonical_name" });
+  if (error) { status.textContent = "保存できませんでした：" + error.message; return; }
+  await loadAdminServiceAliases();
+  status.textContent = decision === "approved"
+    ? "統合ルールを保存しました。公開一覧にも反映されます。"
+    : "別サービスとして扱う設定を保存しました。";
+}
 function renderServiceNavigation() {
   const container = $("serviceNavList");
   if (!container) return;
@@ -2416,7 +2551,7 @@ function renderServiceNavigation() {
   const services = [...grouped.entries()].map(([key, group]) => {
     const label = preferred[key] || [...group.names.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"))[0][0];
-    return { key, label, count: group.count };
+    return { key, label: approvedServiceLabelMap.get(key) || label, count: group.count };
   }).sort((a, b) => a.label.localeCompare(b.label, "ja"));
 
   if (!services.length) {
