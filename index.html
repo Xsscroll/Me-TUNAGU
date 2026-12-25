@@ -331,6 +331,20 @@ main{padding:22px 14px 40px}
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}.legal-doc{background:#f5f7fa;border:1px solid #cfd8e1;border-radius:10px;margin:8px 0;padding:12px 16px;scroll-margin-top:16px}.legal-doc summary{cursor:pointer;font-weight:650;color:#254e6c}.legal-doc h2{font-size:20px}.legal-doc h3{font-size:16px;margin:18px 0 4px}.legal-doc p,.legal-doc ul{margin:4px 0 10px}.legal-doc p,.legal-doc li{overflow-wrap:anywhere}
 #homeView.hidden ~ #homeContent { display: none !important; }
 
+/* お問い合わせ欄を招待コード一覧と同じ中央列・同じ幅に揃える */
+.contact-grid{
+  display:grid;
+  grid-template-columns:minmax(120px,.55fr) minmax(0,2fr) 290px;
+  gap:24px;
+}
+.contact-grid-spacer{grid-column:1}
+#contactArea{grid-column:2;min-width:0}
+@media(max-width:760px){
+  .contact-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .contact-grid-spacer{display:none}
+  #contactArea{grid-column:1}
+}
+
 /* お問い合わせ欄：元の縦一列配置を維持して高さだけを圧縮 */
 #contactArea{padding:14px 18px}
 #contactArea h2{margin-bottom:6px}
@@ -600,6 +614,8 @@ main{padding:22px 14px 40px}
 
 
 
+<div class="contact-grid">
+<div class="contact-grid-spacer" aria-hidden="true"></div>
 <section class="panel" id="contactArea">
 <h2>お問い合わせ</h2>
 <p class="muted">掲載内容やアカウント、不具合などについて運営者へ連絡できます。返信が必要な場合は、受信可能なメールアドレスを入力してください。</p>
@@ -635,6 +651,7 @@ main{padding:22px 14px 40px}
 </form>
 <p class="note">送信内容と返信先メールアドレスは、お問い合わせへの対応にのみ使用します。送信内容は運営者のみ確認できます。</p>
 </section>
+</div>
 </div>
 </div>
 
