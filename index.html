@@ -328,18 +328,19 @@ main{padding:22px 14px 40px}
 }
 
 
-/* デスクトップ：左側を将来用の空きスペースとして確保し、一覧を中央寄りへ配置 */
+/* デスクトップ：左にサービス一覧、中央に掲示板、右に案内・広告 */
 @media(min-width:761px){
   .grid{
-    grid-template-columns:minmax(120px,.55fr) minmax(0,2fr) 290px!important;
+    grid-template-columns:180px minmax(0,2fr) 290px!important;
     gap:24px!important;
   }
+  #serviceNavPanel{grid-column:1!important}
   #listingArea{grid-column:2!important}
-  .grid>aside{grid-column:3!important}
+  #rightSidebar{grid-column:3!important}
 }
-/* モバイルでは空きスペースを作らず、従来どおり縦一列 */
+/* モバイルでは中央の掲示板を先に表示 */
 @media(max-width:760px){
-  #listingArea,.grid>aside{grid-column:1!important}
+  #serviceNavPanel,#listingArea,#rightSidebar{grid-column:1!important}
 }
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}.legal-doc{background:#f5f7fa;border:1px solid #cfd8e1;border-radius:10px;margin:8px 0;padding:12px 16px;scroll-margin-top:16px}.legal-doc summary{cursor:pointer;font-weight:650;color:#254e6c}.legal-doc h2{font-size:20px}.legal-doc h3{font-size:16px;margin:18px 0 4px}.legal-doc p,.legal-doc ul{margin:4px 0 10px}.legal-doc p,.legal-doc li{overflow-wrap:anywhere}
 #homeView.hidden ~ #homeContent { display: none !important; }
