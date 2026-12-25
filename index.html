@@ -842,6 +842,8 @@ main{padding:22px 14px 40px}
 <p class="muted">同じサービスだと判断した名前を複数選び、代表タイトルを入力してください。タイトルに含まれる文字列と一致する名前は自動で選択候補になります。選択した名前は、今後すべてそのタイトルのタブにまとまります。</p>
 <label for="serviceGroupTitle">まとめ先のタブ名</label>
 <input id="serviceGroupTitle" type="text" maxlength="70" placeholder="例：ポケカ" style="width:100%;margin:6px 0 12px">
+<p class="muted">共通する文字列から自動抽出した候補</p>
+<div id="serviceGroupSuggestions" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px"></div>
 <div id="serviceGroupNames" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0"></div>
 <button class="btn" id="saveServiceGroup" type="button">選択した名前をこのタブにまとめる</button>
 <p class="muted" id="serviceGroupStatus" role="status" aria-live="polite"></p>
@@ -2541,6 +2543,50 @@ async function saveServiceAliasDecision(aliasName, canonicalName, decision) {
     ? "統合ルールを保存しました。公開一覧にも反映されます。"
     : "別サービスとして扱う設定を保存しました。";
 }
+function renderServiceGroupSuggestions(names) {
+  const area = $("serviceGroupSuggestions");
+  if (!area) return;
+  area.replaceChildren();
+  const ignored = new Set(["カード", "ゲーム", "アプリ", "サービス", "公式", "招待", "キャンペーン"]);
+  const hits = new Map();
+  names.forEach(name => {
+    const key = Array.from(compactServiceName(name));
+    const found = new Set();
+    for (let size = 2; size <= Math.min(6, key.length); size++) {
+      for (let i = 0; i <= key.length - size; i++) {
+        const part = key.slice(i, i + size).join("");
+        if (!ignored.has(part)) found.add(part);
+      }
+    }
+    found.forEach(part => {
+      if (!hits.has(part)) hits.set(part, []);
+      hits.get(part).push(name);
+    });
+  });
+  const suggestions = [...hits.entries()]
+    .filter(([part, members]) => members.length >= 3)
+    .map(([part, members]) => ({ part, members, score: members.length * Array.from(part).length }))
+    .sort((a, b) => b.score - a.score || b.members.length - a.members.length || a.part.localeCompare(b.part, "ja"))
+    .slice(0, 8);
+  if (!suggestions.length) {
+    area.textContent = "共通する文字列の候補はまだありません。下の一覧から手動で選択できます。";
+    return;
+  }
+  suggestions.forEach(({ part, members }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn alt";
+    button.textContent = part + "（" + members.length + "種類）";
+    button.addEventListener("click", () => {
+      $("serviceGroupTitle").value = part;
+      area.parentElement.querySelectorAll(".service-group-choice").forEach(box => {
+        box.checked = compactServiceName(box.value).includes(compactServiceName(part));
+      });
+      $("serviceGroupStatus").textContent = "候補「" + part + "」に一致する名前を選択しました。関連する表記は下の一覧から追加してください。";
+    });
+    area.append(button);
+  });
+}
 function renderServiceGroupEditor() {
   const list = $("serviceGroupNames");
   const title = $("serviceGroupTitle");
@@ -2549,6 +2595,7 @@ function renderServiceGroupEditor() {
   const names = [...new Set(allListings.map(item => String(item.service_name || "").trim()).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "ja"));
   list.replaceChildren();
+  renderServiceGroupSuggestions(names);
   names.forEach((name, index) => {
     const label = document.createElement("label");
     label.style.cssText = "display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)";
@@ -2565,8 +2612,7 @@ function renderServiceGroupEditor() {
   title.oninput = () => {
     const key = compactServiceName(title.value);
     list.querySelectorAll(".service-group-choice").forEach(box => {
-      if (!key) return;
-      if (compactServiceName(box.value).includes(key)) box.checked = true;
+      box.checked = !!key && compactServiceName(box.value).includes(key);
     });
   };
   const save = $("saveServiceGroup");
