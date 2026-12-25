@@ -2598,6 +2598,7 @@ async function saveServiceGroup() {
   renderListings();
   await loadAdminServiceAliases();
   status.textContent = "「" + title + "」に " + selected.length + "種類の表記をまとめました。公開一覧にも反映されます。";
+}
 
 function renderServiceNavigation() {
   const container = $("serviceNavList");
