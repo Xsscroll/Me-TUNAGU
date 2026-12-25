@@ -2372,20 +2372,52 @@ async function loadListings() {
 }
 
 
+// アプリ名の表記ゆれを統一する。曖昧な名称は無理に統合しない。
+function normalizeServiceKey(value) {
+  const compact = String(value || "").normalize("NFKC").toLowerCase()
+    .replace(/[\\s\\u3000・･_＿‐‑‒–—―ー「」『』【】［］\\[\\]（）(){}<>＜＞.,，。:：;；!！?？'＇"”’]/g, "");
+  const aliases = {
+    "tiktoklite":"TikTok Lite", "tiktokライト":"TikTok Lite", "ティックトックライト":"TikTok Lite",
+    "tiktok":"TikTok", "ティックトック":"TikTok",
+    "paypay":"PayPay", "ぺいぺい":"PayPay",
+    "line":"LINE", "ライン":"LINE",
+    "amazon":"Amazon", "アマゾン":"Amazon",
+    "楽天市場":"楽天市場", "らくてんいちば":"楽天市場",
+    "mercari":"メルカリ", "メルカリ":"メルカリ",
+    "instagram":"Instagram", "インスタグラム":"Instagram",
+    "youtube":"YouTube", "ユーチューブ":"YouTube",
+    "x":"X", "twitter":"X", "ツイッター":"X"
+  };
+  return aliases[compact] || compact;
+}
+
 function renderServiceNavigation() {
   const container = $("serviceNavList");
   if (!container) return;
   container.replaceChildren();
 
-  const serviceCounts = new Map();
+  const grouped = new Map();
   allListings.forEach(item => {
-    const name = String(item.service_name || "").trim();
-    if (!name) return;
-    serviceCounts.set(name, (serviceCounts.get(name) || 0) + 1);
+    const original = String(item.service_name || "").trim();
+    if (!original) return;
+    const key = normalizeServiceKey(original);
+    if (!key) return;
+    if (!grouped.has(key)) grouped.set(key, { count: 0, names: new Map() });
+    const group = grouped.get(key);
+    group.count += 1;
+    group.names.set(original, (group.names.get(original) || 0) + 1);
   });
 
-  const services = [...serviceCounts.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0], "ja"));
+  const preferred = {
+    "TikTok Lite":"TikTok Lite", "TikTok":"TikTok", "PayPay":"PayPay",
+    "LINE":"LINE", "Amazon":"Amazon", "楽天市場":"楽天市場",
+    "メルカリ":"メルカリ", "Instagram":"Instagram", "YouTube":"YouTube", "X":"X"
+  };
+  const services = [...grouped.entries()].map(([key, group]) => {
+    const label = preferred[key] || [...group.names.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"))[0][0];
+    return { key, label, count: group.count };
+  }).sort((a, b) => a.label.localeCompare(b.label, "ja"));
 
   if (!services.length) {
     const empty = document.createElement("div");
@@ -2395,17 +2427,18 @@ function renderServiceNavigation() {
     return;
   }
 
-  services.forEach(([name, count]) => {
+  services.forEach(({ key, label, count }) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "service-nav-button";
-    const label = document.createElement("span");
-    label.textContent = name;
+    const labelNode = document.createElement("span");
+    labelNode.textContent = label;
     const number = document.createElement("span");
     number.textContent = count + "件";
-    button.append(label, number);
+    button.append(labelNode, number);
     button.addEventListener("click", () => {
-      $("search").value = name;
+      selectedServiceKey = key;
+      $("search").value = "";
       $("category").value = "";
       renderListings();
       $("listingArea").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2415,6 +2448,8 @@ function renderServiceNavigation() {
 }
 
 
+let selectedServiceKey = "";
+
 function renderListings() {
   const q = $("search").value.toLowerCase().trim();
   const cat = $("category").value;
@@ -2422,6 +2457,7 @@ function renderListings() {
 
   const filtered = allListings.filter(item =>
     (!cat || item.category === cat) &&
+    (!selectedServiceKey || normalizeServiceKey(item.service_name) === selectedServiceKey) &&
     (!q || (
       item.service_name + " " +
       item.benefit + " " +
@@ -2799,12 +2835,12 @@ async function reviewListing(id, newStatus, approveButton, rejectButton) {
 }
 
 
-$("search").addEventListener("input", renderListings);
+$("search").addEventListener("input", () => { selectedServiceKey = ""; renderListings(); });
 $("serviceNavList").addEventListener("click", event => {
   const button = event.target.closest(".service-nav-button");
   if (button) $("serviceNavList").querySelectorAll(".service-nav-button").forEach(item => item.classList.toggle("is-selected", item === button));
 });
-$("category").addEventListener("change", renderListings);
+$("category").addEventListener("change", () => { selectedServiceKey = ""; renderListings(); });
 
 
 /* お問い合わせフォーム */
