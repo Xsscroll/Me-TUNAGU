@@ -342,6 +342,13 @@ main{padding:22px 14px 40px}
 @media(max-width:760px){
   #serviceNavPanel,#listingArea,#rightSidebar{grid-column:1!important}
 }
+@media(min-width:761px) and (max-width:1100px){
+  .grid{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+  #listingArea{order:1;grid-column:1!important}
+  #serviceNavPanel{order:2;grid-column:1!important;position:static;max-height:none}
+  #rightSidebar{order:3;grid-column:1!important}
+  #adSlot{min-height:130px}
+}
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}.legal-doc{background:#f5f7fa;border:1px solid #cfd8e1;border-radius:10px;margin:8px 0;padding:12px 16px;scroll-margin-top:16px}.legal-doc summary{cursor:pointer;font-weight:650;color:#254e6c}.legal-doc h2{font-size:20px}.legal-doc h3{font-size:16px;margin:18px 0 4px}.legal-doc p,.legal-doc ul{margin:4px 0 10px}.legal-doc p,.legal-doc li{overflow-wrap:anywhere}
 #homeView.hidden ~ #homeContent { display: none !important; }
 
