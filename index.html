@@ -328,14 +328,30 @@ main{padding:22px 14px 40px}
 }
 
 
-/* デスクトップ：従来どおり中央の掲示板幅と位置を維持 */
+/* 掲示板・サービス検索・広告を同じ幅で中央に縦配置 */
 @media(min-width:761px){
   .grid{
-    grid-template-columns:minmax(120px,.55fr) minmax(0,2fr) 290px!important;
-    gap:24px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    gap:0!important;
   }
-  #listingArea{grid-column:2!important}
-  #rightSidebar{grid-column:3!important}
+  #listingArea,
+  #serviceNavPanel,
+  #rightSidebar{
+    width:100%!important;
+    max-width:900px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    position:static!important;
+    max-height:none!important;
+    grid-column:auto!important;
+  }
+  #listingArea{order:1!important}
+  #serviceNavPanel{order:2!important}
+  #rightSidebar{order:3!important}
+  #serviceNavList{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  #adSlot{min-height:180px}
 }
 /* サービス一覧と広告は中央の掲示板と同じ幅で、その下に縦並び */
 #serviceNavPanel{
