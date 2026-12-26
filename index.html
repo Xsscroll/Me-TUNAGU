@@ -1176,6 +1176,7 @@ async function updateAdVisibility(user) {
   if (!user || !sb) {
     mobileAdsAllowed = true;
     panels.forEach(panel => panel.classList.remove("hidden"));
+    await loadPublicAds();
     scheduleMobilePopupAd();
     return;
   }
@@ -2970,6 +2971,14 @@ function renderAdCampaign(slot, ad) {
   const title = ad?.title?.trim() || "広告掲載スペース";
   const body = ad?.body?.trim() || "広告配信の設定後に広告が表示されます。";
   if (panel.id === "mobilePopupAd") {
+    const oldImage = panel.querySelector("[data-ad-popup-image]");
+    if (oldImage) oldImage.remove();
+    if (ad?.image_url) {
+      const image = document.createElement("img");
+      image.dataset.adPopupImage = "true"; image.src = ad.image_url; image.alt = title;
+      image.style.cssText = "display:block;width:100%;max-height:150px;object-fit:contain;margin:8px 0;border-radius:8px";
+      panel.insertBefore(image, panel.querySelector("[data-ad-body]"));
+    }
     const titleNode = panel.querySelector("[data-ad-title]");
     const bodyNode = panel.querySelector("[data-ad-body]");
     if (titleNode) titleNode.textContent = title;
@@ -3016,11 +3025,11 @@ async function loadPublicAds() {
     if(active) activeAdCampaigns.set(ad.slot_key,ad);
   });
   Object.keys(AD_SLOT_LABELS).forEach(slot=>renderAdCampaign(slot,activeAdCampaigns.get(slot)||null));
-  document.querySelectorAll("[data-ad-slot]").forEach(panel=>{
+  document.querySelectorAll(".right-ad-panel,.mobile-ad-panel").forEach(panel=>{
     const slot=panel.dataset.adSlot;
-    const isPopup=slot==="mobile_popup";
-    if(!activeAdCampaigns.has(slot) && isPopup) panel.classList.remove("is-visible");
+    panel.classList.toggle("hidden", !mobileAdsAllowed || !activeAdCampaigns.has(slot));
   });
+  if(!activeAdCampaigns.has("mobile_popup")) $("mobilePopupAd").classList.remove("is-visible");
   if (mobileAdsAllowed && activeAdCampaigns.has("mobile_popup")) scheduleMobilePopupAd();
 }
 
