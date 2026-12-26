@@ -639,9 +639,9 @@ main{padding:22px 14px 40px}
 
 <section id="listingArea">
 <div class="mobile-ad-stack" aria-label="スマートフォン向け広告">
-  <div class="panel mobile-ad-panel hidden"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 1</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
-  <div class="panel mobile-ad-panel hidden"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 2</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
-  <div class="panel mobile-ad-panel hidden"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 3</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
+  <div class="panel mobile-ad-panel hidden" data-ad-slot="mobile_1"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 1</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
+  <div class="panel mobile-ad-panel hidden" data-ad-slot="mobile_2"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 2</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
+  <div class="panel mobile-ad-panel hidden" data-ad-slot="mobile_3"><h3>広告</h3><div class="ad-slot"><div><strong>広告掲載スペース 3</strong><span>広告配信の設定後に広告が表示されます。</span></div></div></div>
 </div>
 <div class="panel">
 <h2>招待コード一覧</h2>
@@ -747,35 +747,35 @@ main{padding:22px 14px 40px}
 <div id="accountInfo" class="muted hidden"></div>
 </div>
 
-<div class="panel right-ad-panel hidden" id="rightAdPanel">
+<div class="panel right-ad-panel hidden" id="rightAdPanel" data-ad-slot="desktop_1">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 1</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel2">
+<div class="panel right-ad-panel hidden" id="rightAdPanel2" data-ad-slot="desktop_2">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 2</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel3">
+<div class="panel right-ad-panel hidden" id="rightAdPanel3" data-ad-slot="desktop_3">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 3</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel4">
+<div class="panel right-ad-panel hidden" id="rightAdPanel4" data-ad-slot="desktop_4">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 4</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel5">
+<div class="panel right-ad-panel hidden" id="rightAdPanel5" data-ad-slot="desktop_5">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 5</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel6">
+<div class="panel right-ad-panel hidden" id="rightAdPanel6" data-ad-slot="desktop_6">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 6</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel7">
+<div class="panel right-ad-panel hidden" id="rightAdPanel7" data-ad-slot="desktop_7">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 7</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
-<div class="panel right-ad-panel hidden" id="rightAdPanel8">
+<div class="panel right-ad-panel hidden" id="rightAdPanel8" data-ad-slot="desktop_8">
 <h3>広告</h3>
 <div class="ad-slot"><div><strong>広告掲載スペース 8</strong><span>広告配信の設定後に広告が表示されます。</span></div></div>
 </div>
@@ -832,6 +832,13 @@ main{padding:22px 14px 40px}
 <section id="adminView" class="hidden">
 <section id="adminPanel" class="panel hidden">
 <h2>運営者専用｜掲載審査</h2>
+<div class="admin-card" id="adCampaignManager">
+  <h2>広告管理</h2>
+  <p class="muted">各広告枠の画像URL・リンク先・掲載期間を設定できます。画像とリンク先はHTTPSのURLを入力してください。公開設定をONにすると、掲載期間内の広告が表示されます。</p>
+  <div id="adAdminStatus" class="status" role="status">広告設定を読み込んでいます。</div>
+  <div id="adCampaignEditors"></div>
+  <button class="btn alt" id="refreshAdCampaigns" type="button">広告設定を再読み込み</button>
+</div>
 <p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
 <div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
 <div id="adminListings"></div>
@@ -1038,11 +1045,11 @@ main{padding:22px 14px 40px}
 </section>
 </main>
 
-<div id="mobilePopupAd" role="dialog" aria-label="広告" aria-modal="false">
+<div id="mobilePopupAd" data-ad-slot="mobile_popup" role="dialog" aria-label="広告" aria-modal="false">
   <button type="button" class="popup-ad-close" id="closeMobilePopupAd" aria-label="広告を閉じる">×</button>
   <p class="popup-ad-label">広告</p>
-  <p class="popup-ad-title">広告掲載スペース</p>
-  <p class="popup-ad-copy">広告配信の設定後に、こちらに広告が表示されます。</p>
+  <p class="popup-ad-title" data-ad-title>広告掲載スペース</p>
+  <p class="popup-ad-copy" data-ad-body>広告配信の設定後に、こちらに広告が表示されます。</p>
   <button type="button" class="popup-ad-dismiss" id="dismissMobilePopupAd">閉じる</button>
 </div>
 
@@ -1140,7 +1147,7 @@ let mobilePopupTimer = null;
 
 function scheduleMobilePopupAd() {
   if (mobilePopupTimer) clearTimeout(mobilePopupTimer);
-  if (mobilePopupDismissed || !mobileAdsAllowed) return;
+  if (mobilePopupDismissed || !mobileAdsAllowed || !activeAdCampaigns.has("mobile_popup")) return;
   mobilePopupTimer = setTimeout(() => {
     const isMobile = window.matchMedia("(max-width: 760px)").matches;
     const isHome = !$("homeView").classList.contains("hidden")
@@ -1193,7 +1200,7 @@ async function updateAdVisibility(user) {
   const isPaidPlan = isActive && data.plan_name !== "FREE";
   mobileAdsAllowed = !isPaidPlan;
   panels.forEach(panel => panel.classList.toggle("hidden", !!isPaidPlan));
-  if (mobileAdsAllowed) scheduleMobilePopupAd();
+  if (mobileAdsAllowed) { await loadPublicAds(); scheduleMobilePopupAd(); }
   else $("mobilePopupAd").classList.remove("is-visible");
 }
 
@@ -1282,6 +1289,7 @@ function setUser(user) {
     loadAdminListings();
     loadAdminContacts();
     loadAdminServiceAliases();
+    loadAdminAds();
   } else {
     $("adminListings").replaceChildren();
     $("adminStatus").textContent = "運営者アカウントでログインすると審査情報が表示されます。";
@@ -2945,6 +2953,145 @@ function renderListings() {
 
 $("refreshContacts").onclick = loadAdminContacts;
 
+
+
+const AD_SLOT_LABELS = {
+  desktop_1:"PC・タブレット 広告1",desktop_2:"PC・タブレット 広告2",desktop_3:"PC・タブレット 広告3",desktop_4:"PC・タブレット 広告4",
+  desktop_5:"PC・タブレット 広告5",desktop_6:"PC・タブレット 広告6",desktop_7:"PC・タブレット 広告7",desktop_8:"PC・タブレット 広告8",
+  mobile_1:"スマホ 通常広告1",mobile_2:"スマホ 通常広告2",mobile_3:"スマホ 通常広告3",mobile_popup:"スマホ ポップアップ広告"
+};
+let activeAdCampaigns = new Map();
+
+function renderAdCampaign(slot, ad) {
+  const panel = document.querySelector('[data-ad-slot="' + slot + '"]');
+  if (!panel) return;
+  const heading = panel.querySelector("h3");
+  const slotContent = panel.querySelector(".ad-slot");
+  const title = ad?.title?.trim() || "広告掲載スペース";
+  const body = ad?.body?.trim() || "広告配信の設定後に広告が表示されます。";
+  if (panel.id === "mobilePopupAd") {
+    const titleNode = panel.querySelector("[data-ad-title]");
+    const bodyNode = panel.querySelector("[data-ad-body]");
+    if (titleNode) titleNode.textContent = title;
+    if (bodyNode) bodyNode.textContent = body;
+    const oldLink = panel.querySelector("[data-ad-link]");
+    if (oldLink) oldLink.remove();
+    if (ad?.target_url) {
+      const link = document.createElement("a");
+      link.dataset.adLink = "true"; link.href = ad.target_url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.textContent = "広告を詳しく見る"; link.className = "btn"; link.style.display = "block"; link.style.textAlign = "center";
+      panel.insertBefore(link, $("dismissMobilePopupAd"));
+    }
+    return;
+  }
+  if (heading) heading.textContent = "広告";
+  if (!slotContent) return;
+  slotContent.replaceChildren();
+  const content = document.createElement("div");
+  if (ad?.image_url) {
+    const image = document.createElement("img");
+    image.src = ad.image_url; image.alt = title; image.loading = "lazy";
+    image.style.cssText = "display:block;width:100%;max-height:260px;object-fit:contain;border-radius:7px";
+    content.append(image);
+  } else {
+    const strong = document.createElement("strong"); strong.textContent = title; content.append(strong);
+  }
+  if (body) { const span=document.createElement("span"); span.textContent=body; content.append(span); }
+  slotContent.append(content);
+  if (ad?.target_url) {
+    const link=document.createElement("a"); link.href=ad.target_url; link.target="_blank"; link.rel="noopener noreferrer";
+    link.textContent="広告を詳しく見る"; link.style.cssText="display:block;margin-top:9px;font-size:13px;text-align:center";
+    slotContent.append(link);
+  }
+}
+
+async function loadPublicAds() {
+  if (!sb) return;
+  const {data,error}=await sb.from("ad_campaigns").select("slot_key,title,body,image_url,target_url,is_active,starts_at,ends_at");
+  if (error) { console.error("広告読み込みエラー:",error); return; }
+  activeAdCampaigns = new Map();
+  const now=Date.now();
+  (data||[]).forEach(ad=>{
+    const active=ad.is_active && (!ad.starts_at || new Date(ad.starts_at).getTime()<=now) && (!ad.ends_at || new Date(ad.ends_at).getTime()>now);
+    if(active) activeAdCampaigns.set(ad.slot_key,ad);
+  });
+  Object.keys(AD_SLOT_LABELS).forEach(slot=>renderAdCampaign(slot,activeAdCampaigns.get(slot)||null));
+  document.querySelectorAll("[data-ad-slot]").forEach(panel=>{
+    const slot=panel.dataset.adSlot;
+    const isPopup=slot==="mobile_popup";
+    if(!activeAdCampaigns.has(slot) && isPopup) panel.classList.remove("is-visible");
+  });
+  if (mobileAdsAllowed && activeAdCampaigns.has("mobile_popup")) scheduleMobilePopupAd();
+}
+
+function renderAdminAdEditors(rows) {
+  const host=$("adCampaignEditors"); host.replaceChildren();
+  const bySlot=new Map((rows||[]).map(row=>[row.slot_key,row]));
+  Object.entries(AD_SLOT_LABELS).forEach(([slot,label])=>{
+    const ad=bySlot.get(slot)||{};
+    const card=document.createElement("div"); card.className="admin-card";
+    const heading=document.createElement("h3"); heading.textContent=label; card.append(heading);
+    const fields=[
+      ["title","広告タイトル",ad.title||"", "text"],
+      ["body","説明文",ad.body||"", "text"],
+      ["image_url","画像URL（HTTPS）",ad.image_url||"", "url"],
+      ["target_url","リンク先URL（HTTPS）",ad.target_url||"", "url"]
+    ];
+    fields.forEach(([key,labelText,value,type])=>{
+      const wrap=document.createElement("div"); wrap.className="field";
+      const lab=document.createElement("label"); lab.textContent=labelText;
+      const input=document.createElement("input"); input.type=type; input.dataset.field=key; input.value=value; input.placeholder=key==="image_url"?"https://...":"";
+      wrap.append(lab,input); card.append(wrap);
+    });
+    const dates=document.createElement("div"); dates.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
+    [["starts_at","掲載開始"],["ends_at","掲載終了"]].forEach(([key,labelText])=>{
+      const wrap=document.createElement("div"); wrap.className="field";
+      const lab=document.createElement("label"); lab.textContent=labelText;
+      const input=document.createElement("input"); input.type="datetime-local"; input.dataset-field=key;
+      if(ad[key]) { const d=new Date(ad[key]); input.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
+      wrap.append(lab,input); dates.append(wrap);
+    });
+    card.append(dates);
+    const activeLabel=document.createElement("label"); activeLabel.style.cssText="display:flex;gap:8px;align-items:center;margin:12px 0";
+    const active=document.createElement("input"); active.type="checkbox"; active.dataset-field="is_active"; active.checked=!!ad.is_active;
+    activeLabel.append(active,document.createTextNode("この広告を公開する")); card.append(activeLabel);
+    const save=document.createElement("button"); save.type="button"; save.className="btn"; save.textContent="この広告設定を保存";
+    save.addEventListener("click",()=>saveAdCampaign(slot,card,save)); card.append(save);
+    host.append(card);
+  });
+}
+
+async function loadAdminAds() {
+  if(!isAdmin() || !sb) return;
+  $("adAdminStatus").textContent="広告設定を読み込んでいます…";
+  const {data,error}=await sb.from("ad_campaigns").select("*").order("slot_key");
+  if(error){ $("adAdminStatus").textContent="読み込みに失敗しました："+error.message; return; }
+  renderAdminAdEditors(data||[]);
+  $("adAdminStatus").textContent="広告設定を読み込みました。広告枠12か所を個別に管理できます。";
+}
+
+async function saveAdCampaign(slot,card,button) {
+  if(!isAdmin()) { alert("運営者アカウントではありません。"); return; }
+  const value=key=>card.querySelector('[data-field="'+key+'"]')?.value?.trim()||"";
+  const image=value("image_url"), target=value("target_url");
+  if(image && !/^https:\/\//i.test(image)){alert("画像URLはhttps://から始まるURLを入力してください。");return;}
+  if(target && !/^https:\/\//i.test(target)){alert("リンク先URLはhttps://から始まるURLを入力してください。");return;}
+  const starts=value("starts_at"), ends=value("ends_at");
+  if(starts && ends && new Date(ends)<=new Date(starts)){alert("掲載終了は掲載開始より後に設定してください。");return;}
+  const payload={
+    slot_key:slot,title:value("title"),body:value("body"),image_url:image||null,target_url:target||null,
+    starts_at:starts?new Date(starts).toISOString():null,ends_at:ends?new Date(ends).toISOString():null,
+    is_active:!!card.querySelector('[data-field="is_active"]').checked,updated_at:new Date().toISOString()
+  };
+  button.disabled=true; button.textContent="保存中…";
+  const {error}=await sb.from("ad_campaigns").upsert(payload,{onConflict:"slot_key"});
+  button.disabled=false; button.textContent="この広告設定を保存";
+  if(error){$("adAdminStatus").textContent="保存に失敗しました："+error.message;return;}
+  $("adAdminStatus").textContent=AD_SLOT_LABELS[slot]+"を保存しました。";
+  await loadAdminAds(); await loadPublicAds();
+}
+
+$("refreshAdCampaigns").addEventListener("click",loadAdminAds);
 
 async function loadAdminContacts() {
   if (!isAdmin() || !sb) return;
