@@ -3056,13 +3056,13 @@ function renderAdminAdEditors(rows) {
     [["starts_at","掲載開始"],["ends_at","掲載終了"]].forEach(([key,labelText])=>{
       const wrap=document.createElement("div"); wrap.className="field";
       const lab=document.createElement("label"); lab.textContent=labelText;
-      const input=document.createElement("input"); input.type="datetime-local"; input.dataset-field=key;
+      const input=document.createElement("input"); input.type="datetime-local"; input.dataset.field=key;
       if(ad[key]) { const d=new Date(ad[key]); input.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
       wrap.append(lab,input); dates.append(wrap);
     });
     card.append(dates);
     const activeLabel=document.createElement("label"); activeLabel.style.cssText="display:flex;gap:8px;align-items:center;margin:12px 0";
-    const active=document.createElement("input"); active.type="checkbox"; active.dataset-field="is_active"; active.checked=!!ad.is_active;
+    const active=document.createElement("input"); active.type="checkbox"; active.dataset.field="is_active"; active.checked=!!ad.is_active;
     activeLabel.append(active,document.createTextNode("この広告を公開する")); card.append(activeLabel);
     const save=document.createElement("button"); save.type="button"; save.className="btn"; save.textContent="この広告設定を保存";
     save.addEventListener("click",()=>saveAdCampaign(slot,card,save)); card.append(save);
