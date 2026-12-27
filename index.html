@@ -3042,65 +3042,61 @@ async function loadPublicAds() {
 
 function renderAdminAdEditors(rows) {
   const host=$("adCampaignEditors"); host.replaceChildren();
-  const groups=[
-    {id:"desktop",label:"PC・タブレット",slots:Object.keys(AD_SLOT_LABELS).filter(slot=>slot.startsWith("desktop_"))},
-    {id:"mobile",label:"スマホ広告",slots:Object.keys(AD_SLOT_LABELS).filter(slot=>slot.startsWith("mobile_") && slot!=="mobile_popup")},
-    {id:"popup",label:"ポップアップ",slots:["mobile_popup"]}
-  ];
   const bySlot=new Map((rows||[]).map(row=>[row.slot_key,row]));
-  const tabs=document.createElement("div"); tabs.className="ad-manager-tabs"; tabs.setAttribute("role","tablist"); tabs.setAttribute("aria-label","広告の種類");
-  const panes=new Map();
-  groups.forEach((group,index)=>{
-    const tab=document.createElement("button"); tab.type="button"; tab.className="ad-manager-tab";
-    tab.setAttribute("role","tab"); tab.setAttribute("aria-selected",index===0?"true":"false");
-    tab.textContent=group.label;
-    const count=document.createElement("span"); count.className="ad-manager-tab-count"; count.textContent=group.slots.length+"枠"; tab.append(count);
-    const pane=document.createElement("div"); pane.className="ad-manager-pane"+(index===0?"":" hidden");
+  const tabs=document.createElement("div");
+  tabs.className="ad-manager-tabs";
+  tabs.setAttribute("role","tablist");
+  tabs.setAttribute("aria-label","広告枠");
+  const panes=[];
+  Object.entries(AD_SLOT_LABELS).forEach(([slot,label],index)=>{
+    const tab=document.createElement("button");
+    tab.type="button";
+    tab.className="ad-manager-tab";
+    tab.setAttribute("role","tab");
+    tab.setAttribute("aria-selected",index===0?"true":"false");
+    tab.textContent=label;
+    const pane=document.createElement("div");
+    pane.className="ad-manager-pane"+(index===0?"":" hidden");
     pane.setAttribute("role","tabpanel");
-    panes.set(group.id,pane);
     tab.addEventListener("click",()=>{
       tabs.querySelectorAll('[role="tab"]').forEach(item=>item.setAttribute("aria-selected",item===tab?"true":"false"));
-      panes.forEach((element,id)=>element.classList.toggle("hidden",id!==group.id));
+      panes.forEach((element,i)=>element.classList.toggle("hidden",i!==index));
     });
     tabs.append(tab);
-  });
-  host.append(tabs);
-  groups.forEach(group=>{
-    const pane=panes.get(group.id);
-    group.slots.forEach(slot=>{
-      const label=AD_SLOT_LABELS[slot],ad=bySlot.get(slot)||{};
-      const card=document.createElement("div"); card.className="admin-card";
-      const heading=document.createElement("h3"); heading.textContent=label; card.append(heading);
-      const fields=[
-        ["title","広告タイトル",ad.title||"", "text"],
-        ["body","説明文",ad.body||"", "text"],
-        ["image_url","画像URL（HTTPS）",ad.image_url||"", "url"],
-        ["target_url","リンク先URL（HTTPS）",ad.target_url||"", "url"]
-      ];
-      fields.forEach(([key,labelText,value,type])=>{
-        const wrap=document.createElement("div"); wrap.className="field";
-        const lab=document.createElement("label"); lab.textContent=labelText;
-        const input=document.createElement("input"); input.type=type; input.dataset.field=key; input.value=value; input.placeholder=key==="image_url"?"https://...":"";
-        wrap.append(lab,input); card.append(wrap);
-      });
-      const dates=document.createElement("div"); dates.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
-      [["starts_at","掲載開始"],["ends_at","掲載終了"]].forEach(([key,labelText])=>{
-        const wrap=document.createElement("div"); wrap.className="field";
-        const lab=document.createElement("label"); lab.textContent=labelText;
-        const input=document.createElement("input"); input.type="datetime-local"; input.dataset.field=key;
-        if(ad[key]) { const d=new Date(ad[key]); input.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
-        wrap.append(lab,input); dates.append(wrap);
-      });
-      card.append(dates);
-      const activeLabel=document.createElement("label"); activeLabel.style.cssText="display:flex;gap:8px;align-items:center;margin:12px 0";
-      const active=document.createElement("input"); active.type="checkbox"; active.dataset.field="is_active"; active.checked=!!ad.is_active;
-      activeLabel.append(active,document.createTextNode("この広告を公開する")); card.append(activeLabel);
-      const save=document.createElement("button"); save.type="button"; save.className="btn"; save.textContent="この広告設定を保存";
-      save.addEventListener("click",()=>saveAdCampaign(slot,card,save)); card.append(save);
-      pane.append(card);
+    panes.push(pane);
+
+    const ad=bySlot.get(slot)||{};
+    const card=document.createElement("div"); card.className="admin-card";
+    const heading=document.createElement("h3"); heading.textContent=label; card.append(heading);
+    const fields=[
+      ["title","広告タイトル",ad.title||"", "text"],
+      ["body","説明文",ad.body||"", "text"],
+      ["image_url","画像URL（HTTPS）",ad.image_url||"", "url"],
+      ["target_url","リンク先URL（HTTPS）",ad.target_url||"", "url"]
+    ];
+    fields.forEach(([key,labelText,value,type])=>{
+      const wrap=document.createElement("div"); wrap.className="field";
+      const lab=document.createElement("label"); lab.textContent=labelText;
+      const input=document.createElement("input"); input.type=type; input.dataset.field=key; input.value=value; input.placeholder=key==="image_url"?"https://...":"";
+      wrap.append(lab,input); card.append(wrap);
     });
-    host.append(pane);
+    const dates=document.createElement("div"); dates.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
+    [["starts_at","掲載開始"],["ends_at","掲載終了"]].forEach(([key,labelText])=>{
+      const wrap=document.createElement("div"); wrap.className="field";
+      const lab=document.createElement("label"); lab.textContent=labelText;
+      const input=document.createElement("input"); input.type="datetime-local"; input.dataset.field=key;
+      if(ad[key]) { const d=new Date(ad[key]); input.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
+      wrap.append(lab,input); dates.append(wrap);
+    });
+    card.append(dates);
+    const activeLabel=document.createElement("label"); activeLabel.style.cssText="display:flex;gap:8px;align-items:center;margin:12px 0";
+    const active=document.createElement("input"); active.type="checkbox"; active.dataset.field="is_active"; active.checked=!!ad.is_active;
+    activeLabel.append(active,document.createTextNode("この広告を公開する")); card.append(activeLabel);
+    const save=document.createElement("button"); save.type="button"; save.className="btn"; save.textContent="この広告設定を保存";
+    save.addEventListener("click",()=>saveAdCampaign(slot,card,save)); card.append(save);
+    pane.append(card);
   });
+  host.append(tabs,...panes);
 }
 
 async function loadAdminAds() {
